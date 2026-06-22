@@ -10,6 +10,9 @@ When creating files with extensive special characters (backticks, quotes, braces
 
 **Fallback procedure:** If the `write` tool fails with an "unterminated string" or JSON parsing error, rewrite the file using a bash heredoc (`<< 'ENDOFFILE'`).
 
+## No Programmatic Generation
+The LLM must generate all output files (HTML, CSS, JS, etc.) **directly** — one file at a time via `write` tool or bash heredoc. Do **not** write Python, shell, or other scripts that programmatically produce the output files. The LLM is the generator; do not delegate generation to runtime code.
+
 ## Reference URL Format
 When including external reference URLs in documentation, list them as a numbered or bulleted section at the bottom of the file:
 

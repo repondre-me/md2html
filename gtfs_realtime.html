@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GTFS Realtime Tutorial</title>
+<title>GTFS Realtime: Real-Time Transit Data Specification</title>
 <style>
 :root {
   --base: #1e1e2e;
@@ -226,11 +226,8 @@ pre:hover .copy-btn { opacity: 1; }
 .hl-indicator { color: var(--pink); font-weight: 600; }
 .hl-punctuation { color: var(--subtext0); }
 .hl-tag { color: var(--peach); }
-.hl-attr { color: var(--blue); }
 .hl-keyword { color: var(--mauve); }
 .hl-builtin { color: var(--teal); }
-.hl-string { color: var(--green); }
-.hl-number { color: var(--yellow); }
 .hl-operator { color: var(--peach); }
 .hl-function { color: var(--yellow); }
 .hl-variable { color: var(--pink); }
@@ -309,44 +306,38 @@ li > ul, li > ol { margin-bottom: 0; }
 </style>
 </head>
 <body>
-
 <header id="header">
-  <h1>GTFS Realtime Tutorial</h1>
+  <h1>GTFS Realtime: Real-Time Transit Data Specification</h1>
   <div id="header-actions">
-    <button id="theme-toggle" onclick="toggleTheme()">Light</button>
-    <button id="menu-toggle" onclick="toggleMenu()" aria-label="Toggle navigation">☰</button>
+    <button id="theme-toggle" aria-label="Toggle dark/light theme">Light</button>
+    <button id="menu-toggle" aria-label="Toggle navigation">☰</button>
   </div>
 </header>
-
 <nav id="sidebar" aria-label="Table of Contents">
   <ul id="toc-list"></ul>
 </nav>
-
 <main id="content">
 
 <section id="what-is-gtfs-realtime">
-<h2>1. What Is GTFS Realtime?</h2>
-
+<h2 id="what-is-gtfs-realtime">1. What Is GTFS Realtime?</h2>
 <p><strong>GTFS Realtime</strong> is an extension to GTFS Schedule that allows transit agencies to provide <strong>live, up-to-date information</strong> about their fleet to application developers. While GTFS Schedule describes what is <em>planned</em> to happen, GTFS Realtime describes what is <em>actually</em> happening.</p>
-
 <p>It was designed with three goals in mind: ease of implementation, good interoperability with GTFS Schedule, and a focus on passenger information.</p>
-
 <blockquote>
 <p><strong>Data format</strong>: GTFS Realtime uses <strong>Protocol Buffers</strong> (protobuf), a language-neutral, platform-neutral mechanism for serializing structured data. Feeds are served via HTTP as binary <code>.pb</code> files.</p>
 <p><strong>Current version</strong>: v2.0. The <code>.proto</code> definition file is maintained at <a href="https://gtfs.org/documentation/realtime/proto/">gtfs.org</a>.</p>
 </blockquote>
 
-<h3>1.1 What GTFS Realtime Does</h3>
+<h3 id="what-gtfs-realtime-does">1.1 What GTFS Realtime Does</h3>
 <ul>
   <li><strong>Trip Updates</strong>: delays, cancellations, route changes, skipped stops</li>
   <li><strong>Vehicle Positions</strong>: real-time vehicle location, speed, congestion level</li>
   <li><strong>Service Alerts</strong>: station closures, line disruptions, planned events</li>
 </ul>
 
-<h3>1.2 Common Use Cases</h3>
+<h3 id="common-use-cases">1.2 Common Use Cases</h3>
 <table>
   <thead>
-    <tr><th>Use Case</th><th>Examples</th></tr>
+    <tr><th scope="col">Use Case</th><th scope="col">Examples</th></tr>
   </thead>
   <tbody>
     <tr><td><strong>Live Departure Boards</strong></td><td>"Next bus in 3 minutes" at a stop</td></tr>
@@ -357,36 +348,28 @@ li > ul, li > ol { margin-bottom: 0; }
   </tbody>
 </table>
 </section>
-
 <hr>
 
-<section id="protocol-buffers">
-<h2>2. Protocol Buffers Overview</h2>
-
+<section id="protocol-buffers-overview">
+<h2 id="protocol-buffers-overview">2. Protocol Buffers Overview</h2>
 <p>GTFS Realtime uses <strong>Protocol Buffers</strong> (protobuf) as its data serialisation format. Protobuf is:</p>
-
 <ul>
   <li><strong>Compact</strong>: binary encoding produces smaller payloads than XML or JSON</li>
   <li><strong>Fast</strong>: serialisation/deserialisation is more efficient</li>
   <li><strong>Structured</strong>: data schema is defined in a <code>.proto</code> file</li>
   <li><strong>Multi-language</strong>: generated code for Java, C++, Python, Go, JavaScript, Ruby, and more</li>
 </ul>
-
 <p>The schema is defined in <a href="https://github.com/google/transit/blob/master/gtfs-realtime/proto/gtfs-realtime.proto"><code>gtfs-realtime.proto</code></a>, which consumers use to generate language-specific code for parsing feeds.</p>
-
 <blockquote>
 <p><strong>Key concept</strong>: Even though protobuf data is binary, the specification defines the exact structure. Tools can convert protobuf to human-readable formats like JSON for debugging.</p>
 </blockquote>
 </section>
-
 <hr>
 
 <section id="feed-structure">
-<h2>3. Feed Structure</h2>
-
+<h2 id="feed-structure">3. Feed Structure</h2>
 <p>Every GTFS Realtime feed follows the same top-level structure:</p>
-
-<pre><code class="language-yaml">FeedMessage
+<pre><code class="language-none">FeedMessage
 ├── FeedHeader (required)
 │   ├── gtfs_realtime_version (string)
 │   ├── incrementality (enum: FULL_DATASET, DIFFERENTIAL)
@@ -398,13 +381,11 @@ li > ul, li > ol { margin-bottom: 0; }
         ├── vehicle (VehiclePosition)
         └── alert (Alert)</code></pre>
 
-<h3>3.1 FeedMessage</h3>
-
+<h3 id="feedmessage">3.1 FeedMessage</h3>
 <p>The root message. Contains header metadata and repeated entity entries.</p>
-
 <table>
   <thead>
-    <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+    <tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Description</th></tr>
   </thead>
   <tbody>
     <tr><td><code>header</code></td><td>FeedHeader</td><td><strong>Required</strong></td><td>Feed metadata</td></tr>
@@ -412,11 +393,10 @@ li > ul, li > ol { margin-bottom: 0; }
   </tbody>
 </table>
 
-<h3>3.2 FeedHeader</h3>
-
+<h3 id="feedheader">3.2 FeedHeader</h3>
 <table>
   <thead>
-    <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+    <tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Description</th></tr>
   </thead>
   <tbody>
     <tr><td><code>gtfs_realtime_version</code></td><td>string</td><td><strong>Required</strong></td><td>Must be <code>"2.0"</code> for v2.0 feeds</td></tr>
@@ -425,35 +405,30 @@ li > ul, li > ol { margin-bottom: 0; }
   </tbody>
 </table>
 </section>
-
 <hr>
-
 <section id="feed-entities">
-<h2>4. Feed Entities</h2>
+<h2 id="feed-entities">4. Feed Entities</h2>
 
-<h3>4.1 Trip Updates (<code>trip_update</code>)</h3>
-
+<h3 id="trip-updates">4.1 Trip Updates (<code>trip_update</code>)</h3>
 <p>Describes <strong>real-time progress</strong> along a scheduled trip — delays, cancellations, route modifications.</p>
-
 <table>
   <thead>
-    <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+    <tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Description</th></tr>
   </thead>
   <tbody>
     <tr><td><code>trip</code></td><td>TripDescriptor</td><td><strong>Required</strong></td><td>Identifies the trip</td></tr>
     <tr><td><code>vehicle</code></td><td>VehicleDescriptor</td><td>Optional</td><td>Vehicle operating the trip</td></tr>
     <tr><td><code>stop_time_update[]</code></td><td>StopTimeUpdate</td><td>Optional</td><td>Per-stop arrival/departure updates</td></tr>
     <tr><td><code>timestamp</code></td><td>uint64</td><td>Optional</td><td>When the update was generated</td></tr>
-    <tr><td><code>delay</code></td><td>int32</td><td>Optional</td><td>Overall delay (seconds, negative = ahead)</td></tr>
+    <tr><td><code>delay</code></td><td>int32</td><td>Optional</td><td>Overall delay (seconds, negative = ahead of schedule)</td></tr>
     <tr><td><code>trip_properties</code></td><td>TripProperties</td><td>Optional</td><td>Modified trip properties (route_id, shape_id, etc.)</td></tr>
   </tbody>
 </table>
 
-<h4>StopTimeUpdate fields</h4>
-
+<p><strong>StopTimeUpdate fields:</strong></p>
 <table>
   <thead>
-    <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+    <tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Description</th></tr>
   </thead>
   <tbody>
     <tr><td><code>stop_sequence</code></td><td>uint32</td><td>Conditionally</td><td>Stop order in <code>stop_times.txt</code></td></tr>
@@ -463,14 +438,12 @@ li > ul, li > ol { margin-bottom: 0; }
     <tr><td><code>schedule_relationship</code></td><td>enum</td><td>Optional</td><td><code>SCHEDULED</code> (0), <code>SKIPPED</code> (1), <code>NO_DATA</code> (2)</td></tr>
   </tbody>
 </table>
-
 <p><strong>StopTimeEvent</strong> contains <code>delay</code> (seconds), <code>time</code> (POSIX timestamp), or <code>uncertainty</code> (seconds).</p>
 
-<h4>TripDescriptor fields</h4>
-
+<p><strong>TripDescriptor fields:</strong></p>
 <table>
   <thead>
-    <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+    <tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Description</th></tr>
   </thead>
   <tbody>
     <tr><td><code>trip_id</code></td><td>string</td><td>Conditionally</td><td>From <code>trips.txt</code></td></tr>
@@ -482,7 +455,7 @@ li > ul, li > ol { margin-bottom: 0; }
   </tbody>
 </table>
 
-<p><strong>Example (JSON representation):</strong></p>
+<p><strong>Example (JSON representation for readability):</strong></p>
 <pre><code class="language-json">{
   "entity": [{
     "id": "1",
@@ -501,13 +474,11 @@ li > ul, li > ol { margin-bottom: 0; }
   }]
 }</code></pre>
 
-<h3>4.2 Vehicle Positions (<code>vehicle</code>)</h3>
-
+<h3 id="vehicle-positions">4.2 Vehicle Positions (<code>vehicle</code>)</h3>
 <p>Describes the <strong>current location and status</strong> of a vehicle.</p>
-
 <table>
   <thead>
-    <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+    <tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Description</th></tr>
   </thead>
   <tbody>
     <tr><td><code>trip</code></td><td>TripDescriptor</td><td>Optional</td><td>Trip the vehicle is operating</td></tr>
@@ -517,16 +488,15 @@ li > ul, li > ol { margin-bottom: 0; }
     <tr><td><code>stop_id</code></td><td>string</td><td>Optional</td><td>Current stop identifier</td></tr>
     <tr><td><code>current_status</code></td><td>enum</td><td>Optional</td><td><code>INCOMING_AT</code> (0), <code>STOPPED_AT</code> (1), <code>IN_TRANSIT_TO</code> (2)</td></tr>
     <tr><td><code>timestamp</code></td><td>uint64</td><td>Optional</td><td>POSIX timestamp of the position reading</td></tr>
-    <tr><td><code>congestion_level</code></td><td>enum</td><td>Optional</td><td><code>UNKNOWN_CONGESTION_LEVEL</code> (0) through <code>SEVERE_CONGESTION</code> (4)</td></tr>
-    <tr><td><code>occupancy_status</code></td><td>enum</td><td>Optional</td><td><code>EMPTY</code> (0) through <code>NOT_ACCEPTING_PASSENGERS</code> (6)</td></tr>
+    <tr><td><code>congestion_level</code></td><td>enum</td><td>Optional</td><td><code>UNKNOWN_CONGESTION_LEVEL</code> (0), <code>RUNNING_SMOOTHLY</code> (1), <code>STOP_AND_GO</code> (2), <code>CONGESTION</code> (3), <code>SEVERE_CONGESTION</code> (4)</td></tr>
+    <tr><td><code>occupancy_status</code></td><td>enum</td><td>Optional</td><td><code>EMPTY</code> (0), <code>MANY_SEATS_AVAILABLE</code> (1), <code>FEW_SEATS_AVAILABLE</code> (2), <code>STANDING_ROOM_ONLY</code> (3), <code>CRUSHED_STANDING_ROOM_ONLY</code> (4), <code>FULL</code> (5), <code>NOT_ACCEPTING_PASSENGERS</code> (6)</td></tr>
   </tbody>
 </table>
 
-<h4>Position fields</h4>
-
+<p><strong>Position fields:</strong></p>
 <table>
   <thead>
-    <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+    <tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Description</th></tr>
   </thead>
   <tbody>
     <tr><td><code>latitude</code></td><td>float</td><td><strong>Required</strong></td><td>WGS 84 latitude</td></tr>
@@ -558,19 +528,17 @@ li > ul, li > ol { margin-bottom: 0; }
   }]
 }</code></pre>
 
-<h3>4.3 Service Alerts (<code>alert</code>)</h3>
-
+<h3 id="service-alerts">4.3 Service Alerts (<code>alert</code>)</h3>
 <p>Provides <strong>notifications</strong> about events affecting the transit network.</p>
-
 <table>
   <thead>
-    <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+    <tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Description</th></tr>
   </thead>
   <tbody>
     <tr><td><code>active_period[]</code></td><td>TimeRange</td><td>Optional</td><td>Periods when the alert is active</td></tr>
     <tr><td><code>informed_entity[]</code></td><td>EntitySelector</td><td><strong>Required</strong></td><td>Entities affected by the alert</td></tr>
-    <tr><td><code>cause</code></td><td>enum</td><td>Optional</td><td><code>UNKNOWN_CAUSE</code> (1) through <code>MEDICAL_EMERGENCY</code> (12)</td></tr>
-    <tr><td><code>effect</code></td><td>enum</td><td><strong>Required</strong></td><td><code>NO_SERVICE</code> (1) through <code>ACCESSIBILITY_ISSUE</code> (11)</td></tr>
+    <tr><td><code>cause</code></td><td>enum</td><td>Optional</td><td><code>UNKNOWN_CAUSE</code> (1), <code>OTHER_CAUSE</code> (2), <code>TECHNICAL_PROBLEM</code> (3), <code>STRIKE</code> (4), <code>DEMONSTRATION</code> (5), <code>ACCIDENT</code> (6), <code>HOLIDAY</code> (7), <code>WEATHER</code> (8), <code>MAINTENANCE</code> (9), <code>CONSTRUCTION</code> (10), <code>POLICE_ACTIVITY</code> (11), <code>MEDICAL_EMERGENCY</code> (12)</td></tr>
+    <tr><td><code>effect</code></td><td>enum</td><td><strong>Required</strong></td><td><code>NO_SERVICE</code> (1), <code>REDUCED_SERVICE</code> (2), <code>SIGNIFICANT_DELAYS</code> (3), <code>DETOUR</code> (4), <code>ADDITIONAL_SERVICE</code> (5), <code>MODIFIED_SERVICE</code> (6), <code>OTHER_EFFECT</code> (7), <code>UNKNOWN_EFFECT</code> (8), <code>STOP_MOVED</code> (9), <code>NO_EFFECT</code> (10), <code>ACCESSIBILITY_ISSUE</code> (11)</td></tr>
     <tr><td><code>url</code></td><td>TranslatedString</td><td>Optional</td><td>URL with more information</td></tr>
     <tr><td><code>header_text</code></td><td>TranslatedString</td><td><strong>Required</strong></td><td>Alert headline</td></tr>
     <tr><td><code>description_text</code></td><td>TranslatedString</td><td><strong>Required</strong></td><td>Full alert description</td></tr>
@@ -579,7 +547,6 @@ li > ul, li > ol { margin-bottom: 0; }
     <tr><td><code>severity_level</code></td><td>enum</td><td>Optional</td><td><code>UNKNOWN_SEVERITY</code> (1), <code>INFO</code> (2), <code>WARNING</code> (3), <code>SEVERE</code> (4)</td></tr>
   </tbody>
 </table>
-
 <p><strong>EntitySelector</strong> identifies which agency, route, trip, or stop is affected.</p>
 
 <p><strong>Example:</strong></p>
@@ -610,12 +577,10 @@ li > ul, li > ol { margin-bottom: 0; }
   }]
 }</code></pre>
 </section>
-
 <hr>
 
 <section id="publishing-best-practices">
-<h2>5. Publishing Best Practices</h2>
-
+<h2 id="publishing-best-practices">5. Publishing Best Practices</h2>
 <ul>
   <li><strong>Update frequency</strong>: Refresh the feed as often as new data is available (ideally every 10–30 seconds for vehicle positions)</li>
   <li><strong>Feed availability</strong>: The feed URL should be stable and publicly accessible</li>
@@ -629,37 +594,27 @@ li > ul, li > ol { margin-bottom: 0; }
   <li><strong>Validate</strong>: Test your feed using the official GTFS Realtime validator and the <a href="https://laidig.github.io/gtfs-rt-autodoc/">GTFS Realtime Autodoc</a></li>
 </ul>
 </section>
-
 <hr>
 
 <section id="references">
-<h2>6. References</h2>
-
-<table>
-  <thead>
-    <tr><th>Resource</th><th>URL</th><th>Description</th></tr>
-  </thead>
-  <tbody>
-    <tr><td>GTFS Realtime Reference</td><td><a href="https://gtfs.org/documentation/realtime/reference/">gtfs.org/documentation/realtime/reference/</a></td><td>Canonical specification reference</td></tr>
-    <tr><td>GTFS Realtime Protobuf</td><td><a href="https://gtfs.org/documentation/realtime/proto/">gtfs.org/documentation/realtime/proto/</a></td><td><code>.proto</code> definition file</td></tr>
-    <tr><td>GTFS Realtime Best Practices</td><td><a href="https://gtfs.org/documentation/realtime/realtime-best-practices/">gtfs.org/documentation/realtime/realtime-best-practices/</a></td><td>Recommended practices</td></tr>
-    <tr><td>Google's GTFS Realtime Overview</td><td><a href="https://developers.google.com/transit/gtfs-realtime">developers.google.com/transit/gtfs-realtime</a></td><td>Google's developer docs</td></tr>
-    <tr><td>Protocol Buffers</td><td><a href="https://developers.google.com/protocol-buffers">developers.google.com/protocol-buffers</a></td><td>Official protobuf documentation</td></tr>
-    <tr><td>GTFS GitHub Repository</td><td><a href="https://github.com/google/transit">github.com/google/transit</a></td><td>Source repository</td></tr>
-    <tr><td>MobilityData</td><td><a href="https://mobilitydata.org/">mobilitydata.org</a></td><td>GTFS steward organisation</td></tr>
-    <tr><td>GTFS.org</td><td><a href="https://gtfs.org/">gtfs.org</a></td><td>Home of the standard</td></tr>
-    <tr><td>GTFS Realtime Autodoc</td><td><a href="https://laidig.github.io/gtfs-rt-autodoc/">laidig.github.io/gtfs-rt-autodoc/</a></td><td>Auto-generated docs from the proto</td></tr>
-    <tr><td>Official Language Bindings</td><td><a href="https://github.com/google/gtfs-realtime-bindings">github.com/google/gtfs-realtime-bindings</a></td><td>Java, .NET, Node.js, Python, Ruby</td></tr>
-  </tbody>
-</table>
+<h2 id="references">6. References</h2>
+<ul>
+  <li><strong>GTFS Realtime Reference (Canonical):</strong> <a href="https://gtfs.org/documentation/realtime/reference/">https://gtfs.org/documentation/realtime/reference/</a></li>
+  <li><strong>GTFS Realtime Protobuf Definition:</strong> <a href="https://gtfs.org/documentation/realtime/proto/">https://gtfs.org/documentation/realtime/proto/</a></li>
+  <li><strong>GTFS Realtime Best Practices:</strong> <a href="https://gtfs.org/documentation/realtime/realtime-best-practices/">https://gtfs.org/documentation/realtime/realtime-best-practices/</a></li>
+  <li><strong>Google's GTFS Realtime Overview:</strong> <a href="https://developers.google.com/transit/gtfs-realtime">https://developers.google.com/transit/gtfs-realtime</a></li>
+  <li><strong>Protocol Buffers (Official Docs):</strong> <a href="https://developers.google.com/protocol-buffers">https://developers.google.com/protocol-buffers</a></li>
+  <li><strong>GTFS GitHub Repository (google/transit):</strong> <a href="https://github.com/google/transit">https://github.com/google/transit</a></li>
+  <li><strong>MobilityData (GTFS Steward):</strong> <a href="https://mobilitydata.org/">https://mobilitydata.org/</a></li>
+  <li><strong>GTFS.org (Home of the Standard):</strong> <a href="https://gtfs.org/">https://gtfs.org/</a></li>
+  <li><strong>GTFS Realtime Autodoc:</strong> <a href="https://laidig.github.io/gtfs-rt-autodoc/">https://laidig.github.io/gtfs-rt-autodoc/</a></li>
+  <li><strong>Official Language Bindings:</strong> <a href="https://github.com/google/gtfs-realtime-bindings">https://github.com/google/gtfs-realtime-bindings</a></li>
+</ul>
 </section>
-
 </main>
-
 <script>
-// === Theme Toggle ===
 (function() {
-  const saved = localStorage.getItem('gtfs-realtime-theme');
+  var saved = localStorage.getItem('gtfs-realtime-theme');
   if (saved === 'light') {
     document.body.classList.add('light-theme');
     document.getElementById('theme-toggle').textContent = 'Dark';
@@ -667,89 +622,80 @@ li > ul, li > ol { margin-bottom: 0; }
 })();
 
 function toggleTheme() {
-  const body = document.body;
-  const btn = document.getElementById('theme-toggle');
+  var body = document.body;
+  var btn = document.getElementById('theme-toggle');
   body.classList.toggle('light-theme');
-  const isLight = body.classList.contains('light-theme');
+  var isLight = body.classList.contains('light-theme');
   btn.textContent = isLight ? 'Dark' : 'Light';
   localStorage.setItem('gtfs-realtime-theme', isLight ? 'light' : 'dark');
 }
 
-// === Mobile Menu Toggle ===
+document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+
 function toggleMenu() {
   document.getElementById('sidebar').classList.toggle('open');
 }
+
+document.getElementById('menu-toggle').addEventListener('click', toggleMenu);
+
 document.addEventListener('click', function(e) {
-  const sidebar = document.getElementById('sidebar');
-  const menuBtn = document.getElementById('menu-toggle');
+  var sidebar = document.getElementById('sidebar');
+  var menuBtn = document.getElementById('menu-toggle');
   if (window.innerWidth <= 768 && sidebar.classList.contains('open') &&
       !sidebar.contains(e.target) && !menuBtn.contains(e.target)) {
     sidebar.classList.remove('open');
   }
 });
 
-// === Table of Contents ===
 function buildTOC() {
-  const toc = document.getElementById('toc-list');
-  const sections = document.querySelectorAll('#content h2, #content h3, #content h4');
-  const stack = [toc];
-  const sectionCounters = [0, 0, 0];
-
-  sections.forEach(function(heading) {
-    if (!heading.id) {
-      heading.id = heading.textContent.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  var toc = document.getElementById('toc-list');
+  var headings = document.querySelectorAll('#content h2, #content h3, #content h4');
+  var stack = [toc];
+  var counters = [0, 0, 0];
+  headings.forEach(function(h) {
+    if (!h.id) {
+      h.id = h.textContent.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     }
-
-    const level = heading.tagName === 'H2' ? 0 : heading.tagName === 'H3' ? 1 : 2;
-    sectionCounters[level]++;
-    for (let i = level + 1; i < 3; i++) sectionCounters[i] = 0;
-
-    const number = sectionCounters.slice(0, level + 1).join('.');
-    heading.textContent = number + '. ' + heading.textContent.replace(/^\d+\.\s*/, '');
-
-    const li = document.createElement('li');
-    const a = document.createElement('a');
-    a.href = '#' + heading.id;
-    a.innerHTML = '<span class="toc-number">' + number + '</span> ' + heading.textContent.replace(/^[\d.]+\.\s*/, '');
+    var level = h.tagName === 'H2' ? 0 : h.tagName === 'H3' ? 1 : 2;
+    counters[level]++;
+    for (var i = level + 1; i < 3; i++) counters[i] = 0;
+    var num = counters.slice(0, level + 1).join('.');
+    var displayText = h.textContent.replace(/^[\d.]+\.\s*/, '').replace(/^\d+\s*/, '');
+    h.innerHTML = num + '. ' + displayText;
+    var li = document.createElement('li');
+    var a = document.createElement('a');
+    a.href = '#' + h.id;
+    a.innerHTML = '<span class="toc-number">' + num + '</span> ' + displayText;
     li.appendChild(a);
-
-    const levelClass = 'toc-h' + (level + 2);
-    li.className = levelClass;
-
-    const parentList = stack[level];
-    if (parentList) {
-      parentList.appendChild(li);
-    }
-
+    li.className = 'toc-h' + (level + 2);
+    var parentList = stack[level];
+    if (parentList) parentList.appendChild(li);
     if (level === 0) {
-      const sub = document.createElement('ul');
+      var sub = document.createElement('ul');
       li.appendChild(sub);
       stack[1] = sub;
     } else if (level === 1) {
-      const sub = document.createElement('ul');
+      var sub = document.createElement('ul');
       li.appendChild(sub);
       stack[2] = sub;
     }
-
     stack[0] = toc;
   });
 }
 buildTOC();
 
-// === Active TOC tracking ===
 (function() {
-  const tocLinks = document.querySelectorAll('#sidebar a');
-  const sections = [];
+  var tocLinks = document.querySelectorAll('#sidebar a');
+  var sections = [];
   tocLinks.forEach(function(link) {
-    const id = link.getAttribute('href').slice(1);
-    const el = document.getElementById(id);
+    var id = link.getAttribute('href').slice(1);
+    var el = document.getElementById(id);
     if (el) sections.push({ el: el, link: link });
   });
-
   function updateActive() {
-    const scrollY = window.scrollY + 120;
-    let active = null;
-    for (let i = sections.length - 1; i >= 0; i--) {
+    var scrollY = window.scrollY + 120;
+    var active = null;
+    for (var i = sections.length - 1; i >= 0; i--) {
       if (sections[i].el.offsetTop <= scrollY) {
         active = sections[i];
         break;
@@ -758,47 +704,30 @@ buildTOC();
     tocLinks.forEach(function(l) { l.classList.remove('active'); });
     if (active) active.link.classList.add('active');
   }
-
-  window.addEventListener('scroll', updateActive);
+  window.addEventListener('scroll', updateActive, { passive: true });
   updateActive();
 })();
 
-// === Syntax Highlighting ===
 function highlightYAML(code) {
-  const lines = code.split('\n');
+  var lines = code.split('\n');
   return lines.map(function(line) {
-    let comment = '';
-    let body = line;
-    const ci = line.indexOf(' #');
-    if (ci !== -1) {
-      body = line.slice(0, ci);
-      comment = line.slice(ci);
-    }
-
-    let hlBody = escapeHtml(body);
-
+    var comment = '';
+    var body = line;
+    var ci = line.indexOf(' #');
+    if (ci !== -1) { body = line.slice(0, ci); comment = line.slice(ci); }
+    var hlBody = escapeHtml(body);
     hlBody = hlBody.replace(/^(\s*)([|>][+-]?\s*)$/gm, '$1<span class="hl-indicator">$2</span>');
     hlBody = hlBody.replace(/(&amp;[\w.-]+)/g, '<span class="hl-anchor">$1</span>');
     hlBody = hlBody.replace(/(\*[\w.-]+)/g, '<span class="hl-alias">$1</span>');
     hlBody = hlBody.replace(/(&lt;&lt;:)/g, '<span class="hl-keyword">$1</span>');
-
-    hlBody = hlBody.replace(/^(\s*)([\w.-]+)(\s*:\s*)(.*)$/m, function(match, indent, key, colon, value) {
-      const hlKey = '<span class="hl-key">' + key + '</span>' + '<span class="hl-punctuation">:</span>';
-      const hlVal = highlightValue(value.trim());
-      const spacing = value.slice(0, value.length - value.trimStart().length);
-      return indent + hlKey + spacing + hlVal;
+    hlBody = hlBody.replace(/^(\s*)([\w.-]+)(\s*:\s*)(.*)$/m, function(m, indent, key, colon, value) {
+      return indent + '<span class="hl-key">' + key + '</span><span class="hl-punctuation">:</span>' + value.slice(0, value.length - value.trimStart().length) + highlightValue(value.trim());
     });
-
-    hlBody = hlBody.replace(/^(\s*)(-\s+)(.*)$/m, function(match, indent, dash, value) {
+    hlBody = hlBody.replace(/^(\s*)(-\s+)(.*)$/m, function(m, indent, dash, value) {
       return indent + '<span class="hl-indicator">' + escapeHtml(dash) + '</span>' + highlightValue(value.trim());
     });
-
     hlBody = hlBody.replace(/(\{|\}|\[|\])/g, '<span class="hl-punctuation">$1</span>');
-
-    if (comment) {
-      hlBody += '<span class="hl-comment">' + escapeHtml(comment) + '</span>';
-    }
-
+    if (comment) hlBody += '<span class="hl-comment">' + escapeHtml(comment) + '</span>';
     return hlBody;
   }).join('\n');
 }
@@ -817,46 +746,46 @@ function escapeHtml(str) {
 }
 
 function highlightPython(code) {
-  const lines = code.split('\n');
+  var lines = code.split('\n');
   return lines.map(function(line) {
-    let hl = escapeHtml(line);
+    var hl = escapeHtml(line);
     hl = hl.replace(/\b(import|from|def|class|with|open|as|for|in|if|else|elif|return|print|try|except|raise|while|break|continue|and|or|not|is|None|True|False)\b/g, '<span class="hl-keyword">$1</span>');
     hl = hl.replace(/\b(yaml|json)\b/g, '<span class="hl-builtin">$1</span>');
-    hl = hl.replace(/(['"])(?:(?!\1|\\).|\\.)*\1/g, '<span class="hl-string">$&</span>');
+    hl = hl.replace(/(['"])(?:(?!\1|\\).|\\.)*\1/g, '<span class="hl-str">$&</span>');
     hl = hl.replace(/#.*$/g, '<span class="hl-comment">$&</span>');
     return hl;
   }).join('\n');
 }
 
 function highlightJS(code) {
-  const lines = code.split('\n');
+  var lines = code.split('\n');
   return lines.map(function(line) {
-    let hl = escapeHtml(line);
+    var hl = escapeHtml(line);
     hl = hl.replace(/\b(const|let|var|function|return|if|else|for|while|import|require|from|async|await|new|try|catch|throw|true|false|null|undefined)\b/g, '<span class="hl-keyword">$1</span>');
-    hl = hl.replace(/(['"`])(?:(?!\1|\\).|\\.)*\1/g, '<span class="hl-string">$&</span>');
+    hl = hl.replace(/(['"`])(?:(?!\1|\\).|\\.)*\1/g, '<span class="hl-str">$&</span>');
     hl = hl.replace(/\/\/.*$/g, '<span class="hl-comment">$&</span>');
     return hl;
   }).join('\n');
 }
 
 function highlightGo(code) {
-  const lines = code.split('\n');
+  var lines = code.split('\n');
   return lines.map(function(line) {
-    let hl = escapeHtml(line);
+    var hl = escapeHtml(line);
     hl = hl.replace(/\b(import|package|func|var|type|struct|interface|map|string|int|bool|error|nil|true|false|if|else|for|range|return|err)\b/g, '<span class="hl-keyword">$1</span>');
-    hl = hl.replace(/(['"`])(?:(?!\1|\\).|\\.)*\1/g, '<span class="hl-string">$&</span>');
+    hl = hl.replace(/(['"`])(?:(?!\1|\\).|\\.)*\1/g, '<span class="hl-str">$&</span>');
     hl = hl.replace(/\/\/.*$/g, '<span class="hl-comment">$&</span>');
     return hl;
   }).join('\n');
 }
 
 function highlightJSON(code) {
-  const lines = code.split('\n');
+  var lines = code.split('\n');
   return lines.map(function(line) {
-    let hl = escapeHtml(line);
+    var hl = escapeHtml(line);
     hl = hl.replace(/"([^"]+)":/g, '<span class="hl-key">"$1"</span><span class="hl-punctuation">:</span>');
-    hl = hl.replace(/:\s*"(.*?)"/g, ': <span class="hl-string">"$1"</span>');
-    hl = hl.replace(/:\s*(\d+(\.\d+)?)/g, ': <span class="hl-number">$1</span>');
+    hl = hl.replace(/:\s*"(.*?)"/g, ': <span class="hl-str">"$1"</span>');
+    hl = hl.replace(/:\s*(\d+(\.\d+)?)/g, ': <span class="hl-num">$1</span>');
     hl = hl.replace(/:\s*(true|false|null)/g, ': <span class="hl-bool">$1</span>');
     hl = hl.replace(/(\{|\}|\[|\])/g, '<span class="hl-punctuation">$1</span>');
     return hl;
@@ -864,15 +793,15 @@ function highlightJSON(code) {
 }
 
 function highlightTOML(code) {
-  const lines = code.split('\n');
+  var lines = code.split('\n');
   return lines.map(function(line) {
-    let hl = escapeHtml(line);
+    var hl = escapeHtml(line);
     hl = hl.replace(/^(\[[^\]]+\])/gm, '<span class="hl-key">$1</span>');
-    hl = hl.replace(/^(\s*)([\w.-]+)(\s*=\s*)(.*)$/m, function(match, indent, key, eq, val) {
-      const v = val.trim();
-      let hlVal;
-      if (/^["']/.test(v)) hlVal = '<span class="hl-string">' + v + '</span>';
-      else if (/^\d+(\.\d+)?$/.test(v)) hlVal = '<span class="hl-number">' + v + '</span>';
+    hl = hl.replace(/^(\s*)([\w.-]+)(\s*=\s*)(.*)$/m, function(m, indent, key, eq, val) {
+      var v = val.trim();
+      var hlVal;
+      if (/^["']/.test(v)) hlVal = '<span class="hl-str">' + v + '</span>';
+      else if (/^\d+(\.\d+)?$/.test(v)) hlVal = '<span class="hl-num">' + v + '</span>';
       else if (/^(true|false)$/i.test(v)) hlVal = '<span class="hl-bool">' + v + '</span>';
       else hlVal = escapeHtml(v);
       return indent + '<span class="hl-key">' + escapeHtml(key) + '</span> <span class="hl-punctuation">=</span> ' + hlVal;
@@ -883,22 +812,22 @@ function highlightTOML(code) {
 }
 
 function highlightBash(code) {
-  const lines = code.split('\n');
+  var lines = code.split('\n');
   return lines.map(function(line) {
-    let hl = escapeHtml(line);
+    var hl = escapeHtml(line);
     hl = hl.replace(/#.*$/g, '<span class="hl-comment">$&</span>');
     hl = hl.replace(/\$[a-zA-Z_][\w]*/g, '<span class="hl-variable">$&</span>');
-    hl = hl.replace(/`[^`]*`/g, '<span class="hl-string">$&</span>');
+    hl = hl.replace(/`[^`]*`/g, '<span class="hl-str">$&</span>');
     return hl;
   }).join('\n');
 }
 
 function applyHighlighting() {
   document.querySelectorAll('pre code[class*="language-"]').forEach(function(block) {
-    const lang = block.className.match(/language-(\w+)/);
+    var lang = block.className.match(/language-(\w+)/);
     if (!lang) return;
-    const code = block.textContent;
-    let highlighted;
+    var code = block.textContent;
+    var highlighted;
     switch (lang[1]) {
       case 'yaml': highlighted = highlightYAML(code); break;
       case 'python': highlighted = highlightPython(code); break;
@@ -914,13 +843,12 @@ function applyHighlighting() {
 }
 applyHighlighting();
 
-// === Copy Buttons ===
 document.querySelectorAll('pre').forEach(function(pre) {
-  const btn = document.createElement('button');
+  var btn = document.createElement('button');
   btn.className = 'copy-btn';
   btn.textContent = 'Copy';
   btn.addEventListener('click', function() {
-    const code = pre.querySelector('code');
+    var code = pre.querySelector('code');
     if (!code) return;
     navigator.clipboard.writeText(code.textContent).then(function() {
       btn.textContent = 'Copied!';

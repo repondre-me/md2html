@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>YAML Tutorial</title>
+<title>YAML Tutorial: What It Is, How It Works, and What It Works With</title>
 <style>
 :root {
   --base: #1e1e2e;
@@ -56,8 +56,6 @@ body {
   line-height: 1.7;
   font-size: 16px;
 }
-
-/* Header */
 #header {
   position: fixed;
   top: 0; left: 0; right: 0;
@@ -99,8 +97,6 @@ body {
   font-size: 1.2rem;
   font-family: var(--font);
 }
-
-/* Sidebar */
 #sidebar {
   position: fixed;
   top: 60px; left: 0;
@@ -114,7 +110,6 @@ body {
 }
 #sidebar ul { list-style: none; }
 #sidebar > ul { padding: 0; }
-#sidebar li { }
 #sidebar a {
   display: block;
   padding: 6px 20px;
@@ -138,16 +133,12 @@ body {
 #sidebar .toc-h4 { padding-left: 32px; }
 #sidebar .toc-h4 a { font-size: 0.78rem; }
 .toc-number { color: var(--overlay0); margin-right: 4px; font-variant-numeric: tabular-nums; }
-
-/* Main content */
 #content {
   margin-top: 60px;
   margin-left: var(--sidebar-width);
   padding: 40px 48px 80px;
   max-width: 960px;
 }
-
-/* Typography */
 h2 {
   font-size: 1.65rem;
   color: var(--blue);
@@ -171,8 +162,6 @@ a { color: var(--blue); text-decoration: none; }
 a:hover { text-decoration: underline; }
 strong { color: var(--text); font-weight: 600; }
 em { color: var(--subtext0); }
-
-/* Blockquote */
 blockquote {
   border-left: 4px solid var(--blue);
   background: var(--mantle);
@@ -184,8 +173,6 @@ blockquote {
 }
 blockquote p { margin: 0 0 4px; }
 blockquote p:last-child { margin: 0; }
-
-/* Code blocks */
 pre {
   background: var(--crust);
   border: 1px solid var(--surface0);
@@ -228,8 +215,6 @@ code {
 pre:hover .copy-btn { opacity: 1; }
 .copy-btn:hover { background: var(--surface1); color: var(--text); }
 .copy-btn.copied { background: var(--green); color: var(--crust); border-color: var(--green); }
-
-/* Syntax highlighting */
 .hl-key { color: var(--blue); }
 .hl-str { color: var(--green); }
 .hl-num { color: var(--yellow); }
@@ -241,16 +226,11 @@ pre:hover .copy-btn { opacity: 1; }
 .hl-indicator { color: var(--pink); font-weight: 600; }
 .hl-punctuation { color: var(--subtext0); }
 .hl-tag { color: var(--peach); }
-.hl-attr { color: var(--blue); }
 .hl-keyword { color: var(--mauve); }
 .hl-builtin { color: var(--teal); }
-.hl-string { color: var(--green); }
-.hl-number { color: var(--yellow); }
 .hl-operator { color: var(--peach); }
 .hl-function { color: var(--yellow); }
 .hl-variable { color: var(--pink); }
-
-/* Tables */
 table {
   width: 100%;
   border-collapse: collapse;
@@ -269,20 +249,14 @@ th {
 }
 td { background: var(--base); }
 tbody tr:nth-child(even) td { background: var(--mantle); }
-
-/* Horizontal rule */
 hr {
   border: none;
   border-top: 1px solid var(--surface0);
   margin: 36px 0;
 }
-
-/* Lists */
 ul, ol { margin: 0 0 14px; padding-left: 24px; }
 li { margin-bottom: 4px; }
 li > ul, li > ol { margin-bottom: 0; }
-
-/* Callouts */
 .callout {
   border-radius: var(--radius);
   padding: 12px 16px;
@@ -301,8 +275,6 @@ li > ul, li > ol { margin-bottom: 0; }
   background: rgba(137, 180, 250, 0.1);
   border-left: 4px solid var(--blue);
 }
-
-/* Inline alert */
 .alert {
   display: inline-block;
   font-weight: 600;
@@ -310,8 +282,6 @@ li > ul, li > ol { margin-bottom: 0; }
 }
 .alert-red { color: var(--red); }
 .alert-green { color: var(--green); }
-
-/* Mobile */
 @media (max-width: 768px) {
   #menu-toggle { display: block; }
   #sidebar {
@@ -328,8 +298,6 @@ li > ul, li > ol { margin-bottom: 0; }
   pre { font-size: 0.8rem; padding: 12px 14px; }
   .copy-btn { opacity: 1; }
 }
-
-/* Print */
 @media print {
   #sidebar, #header, .copy-btn, #theme-toggle, #menu-toggle { display: none !important; }
   #content { margin-left: 0; margin-top: 0; padding: 20px; }
@@ -338,33 +306,28 @@ li > ul, li > ol { margin-bottom: 0; }
 </style>
 </head>
 <body>
-
 <header id="header">
-  <h1>YAML Tutorial</h1>
+  <h1>YAML Tutorial: What It Is, How It Works, and What It Works With</h1>
   <div id="header-actions">
-    <button id="theme-toggle" onclick="toggleTheme()">Light</button>
-    <button id="menu-toggle" onclick="toggleMenu()" aria-label="Toggle navigation">☰</button>
+    <button id="theme-toggle" aria-label="Toggle dark/light theme">Light</button>
+    <button id="menu-toggle" aria-label="Toggle navigation">☰</button>
   </div>
 </header>
-
 <nav id="sidebar" aria-label="Table of Contents">
   <ul id="toc-list"></ul>
 </nav>
-
 <main id="content">
+<section id="what-is-yaml-and-what-does-it-do">
+<h2 id="what-is-yaml-and-what-does-it-do">1. What Is YAML and What Does It Do?</h2>
 
-<section id="what-is-yaml">
-<h2>1. What Is YAML and What Does It Do?</h2>
-
-<h3>1.1 The Basics</h3>
+<h3 id="the-basics">1.1 The Basics</h3>
 <p><strong>YAML</strong> (YAML Ain't Markup Language) is a human-readable data serialization format. Despite its name, it's not primarily a markup language like XML or HTML—it's a <strong>data format</strong> designed to store and transmit data in a way that's easy for humans to read and write.</p>
-
 <blockquote>
 <p><strong>File extension</strong>: YAML files use <code>.yaml</code> (preferred) or <code>.yml</code> (legacy). Both are valid, but modern tools and the spec recommend <code>.yaml</code>.</p>
 <p><strong>Current version</strong>: YAML 1.2.2 (October 2021). The full specification is available at <a href="https://yaml.org/spec/1.2.2/">yaml.org/spec/1.2.2/</a>. Some older libraries (e.g., PyYAML, libyaml) still implement YAML 1.1, so check which version your tools support.</p>
 </blockquote>
 
-<h3>1.2 What YAML Does</h3>
+<h3 id="what-yaml-does">1.2 What YAML Does</h3>
 <p>YAML serves as a <strong>structured data format</strong> that:</p>
 <ul>
   <li><strong>Stores configuration</strong> for applications, services, and infrastructure</li>
@@ -373,10 +336,10 @@ li > ul, li > ol { margin-bottom: 0; }
   <li><strong>Simplifies complex data</strong> with clean indentation instead of brackets and braces</li>
 </ul>
 
-<h3>1.3 Common Use Cases</h3>
+<h3 id="common-use-cases">1.3 Common Use Cases</h3>
 <table>
   <thead>
-    <tr><th>Use Case</th><th>Examples</th></tr>
+    <tr><th scope="col">Use Case</th><th scope="col">Examples</th></tr>
   </thead>
   <tbody>
     <tr><td><strong>Configuration Files</strong></td><td>Docker, Kubernetes, CI/CD pipelines</td></tr>
@@ -386,17 +349,14 @@ li > ul, li > ol { margin-bottom: 0; }
   </tbody>
 </table>
 </section>
-
 <hr>
-
 <section id="how-yaml-works">
-<h2>2. How YAML Works</h2>
+<h2 id="how-yaml-works">2. How YAML Works</h2>
 
-<h3>2.1 Core Syntax</h3>
+<h3 id="core-syntax">2.1 Core Syntax</h3>
 
-<h4>2.1.1 Basic Structure</h4>
+<h4 id="basic-structure">2.1.1 Basic Structure</h4>
 <p>YAML uses <strong>indentation</strong> to define structure, not braces or brackets:</p>
-
 <pre><code class="language-yaml"># Key-value pairs use colons
 name: John Doe
 age: 30
@@ -408,38 +368,37 @@ hobbies:
   - coding
   - hiking</code></pre>
 
-<h4>2.1.2 Data Types</h4>
+<h4 id="data-types">2.1.2 Data Types</h4>
 
-<h4>Strings</h4>
+<h4 id="strings">2.1.3 Strings</h4>
 <p>Plain strings (simple, no special characters):</p>
 <pre><code class="language-yaml">name: John</code></pre>
 <p>Quoted strings (for special characters or spaces):</p>
 <pre><code class="language-yaml">address: "123 Main St, Apt 4B"
 regex: "^[a-z]+$"</code></pre>
 
-<h4>Numbers</h4>
+<h4 id="numbers">2.1.4 Numbers</h4>
 <p>Integers:</p>
 <pre><code class="language-yaml">count: 42</code></pre>
 <p>Floats:</p>
 <pre><code class="language-yaml">price: 19.99</code></pre>
 
-<h4>Booleans</h4>
+<h4 id="booleans">2.1.5 Booleans</h4>
 <p><code>true</code> or <code>false</code> (case-insensitive):</p>
 <pre><code class="language-yaml">active: true
 enabled: FALSE</code></pre>
-
 <div class="callout callout-warning">
-  <strong>YAML 1.1 gotcha:</strong> In YAML 1.1 (used by PyYAML, libyaml), <code>yes</code>, <code>no</code>, <code>on</code>, and <code>off</code> are also treated as booleans. This famously causes the <strong>"Norway problem"</strong> where <code>no: NO</code> is parsed as <code>false</code>. YAML 1.2 removed this ambiguity — only <code>true</code>/<code>false</code> are booleans. Use <code>"yes"</code> or <code>"no"</code> quoted strings if you need literal values.
+<strong>YAML 1.1 gotcha:</strong> In YAML 1.1 (used by PyYAML, libyaml), <code>yes</code>, <code>no</code>, <code>on</code>, and <code>off</code> are also treated as booleans. This famously causes the <strong>"Norway problem"</strong> where <code>no: NO</code> is parsed as <code>false</code>. YAML 1.2 removed this ambiguity — only <code>true</code>/<code>false</code> are booleans. Use <code>"yes"</code> or <code>"no"</code> quoted strings if you need literal values.
 </div>
 
-<h4>Null Values</h4>
+<h4 id="null-values">2.1.6 Null Values</h4>
 <p><code>null</code>, <code>~</code>, or empty value:</p>
 <pre><code class="language-yaml">optional_field: null
 another: ~</code></pre>
 
-<h4>2.1.3 Collections</h4>
+<h4 id="collections">2.1.7 Collections</h4>
 
-<h4>Mappings (Dictionaries/Objects)</h4>
+<h4 id="mappings">2.1.8 Mappings (Dictionaries/Objects)</h4>
 <p>Key-value pairs:</p>
 <pre><code class="language-yaml">user:
   name: Alice
@@ -452,7 +411,7 @@ address:
   country: UK
   zip: SW1A 1AA</code></pre>
 
-<h4>Sequences (Lists/Arrays)</h4>
+<h4 id="sequences">2.1.9 Sequences (Lists/Arrays)</h4>
 <p>Ordered lists using hyphens:</p>
 <pre><code class="language-yaml">fruits:
   - apple
@@ -465,7 +424,7 @@ matrix:
   - [4, 5, 6]
   - [7, 8, 9]</code></pre>
 
-<h4>Mixed Collections</h4>
+<h4 id="mixed-collections">2.1.10 Mixed Collections</h4>
 <pre><code class="language-yaml">person:
   name: Bob
   scores:
@@ -473,7 +432,7 @@ matrix:
     - science: 87
     - history: 82</code></pre>
 
-<h4>Flow Style (Inline Syntax)</h4>
+<h4 id="flow-style">2.1.11 Flow Style (Inline Syntax)</h4>
 <p>YAML also supports flow style with JSON-like brackets for more compact notation:</p>
 <pre><code class="language-yaml"># Flow sequence (inline list)
 fruits: [apple, banana, cherry]
@@ -486,7 +445,7 @@ matrix: [[1, 2], [3, 4]]
 profile: {name: Alice, scores: {math: 95, science: 87}}</code></pre>
 <p>Flow style is useful for simple, short collections where block indentation would be overly verbose.</p>
 
-<h4>2.1.4 Comments</h4>
+<h4 id="comments">2.1.12 Comments</h4>
 <p>Comments start with <code>#</code> and extend to the end of the line:</p>
 <pre><code class="language-yaml"># This is a comment
 database:
@@ -495,10 +454,10 @@ database:
   # Another comment</code></pre>
 <p><strong>Important</strong>: Comments cannot appear inside quotes.</p>
 
-<h4>2.1.5 Multi-line Strings (Block Scalars)</h4>
+<h4 id="multi-line-strings">2.1.13 Multi-line Strings (Block Scalars)</h4>
 <p>YAML provides two block scalar styles for long strings, indicated by a <code>|</code> (literal) or <code>&gt;</code> (folded) after the key's colon.</p>
 
-<h4>Literal Block Scalar (<code>|</code>)</h4>
+<h4 id="literal-block-scalar">2.1.14 Literal Block Scalar (<code>|</code>)</h4>
 <p>Newlines are preserved exactly:</p>
 <pre><code class="language-yaml">description: |
   This is line one.
@@ -506,19 +465,19 @@ database:
   This is line three.</code></pre>
 <p>Parsed as: <code>"This is line one.\nThis is line two.\nThis is line three.\n"</code></p>
 
-<h4>Folded Block Scalar (<code>&gt;</code>)</h4>
+<h4 id="folded-block-scalar">2.1.15 Folded Block Scalar (<code>&gt;</code>)</h4>
 <p>Newlines are converted to spaces (folded):</p>
-<pre><code class="language-yaml">description: >
+<pre><code class="language-yaml">description: &gt;
   This is a long
   line that will be
   folded into one.</code></pre>
 <p>Parsed as: <code>"This is a long line that will be folded into one.\n"</code></p>
 
-<h4>Chomping Indicators</h4>
+<h4 id="chomping-indicators">2.1.16 Chomping Indicators</h4>
 <p>Control trailing newline behavior:</p>
 <table>
   <thead>
-    <tr><th>Indicator</th><th>Behavior</th><th>Example</th></tr>
+    <tr><th scope="col">Indicator</th><th scope="col">Behavior</th><th scope="col">Example</th></tr>
   </thead>
   <tbody>
     <tr><td>(none)</td><td><strong>Clip</strong> — keep final newline</td><td><code>|</code></td></tr>
@@ -540,9 +499,9 @@ poem: |+
   YAML is neat.</code></pre>
 <p>See the interactive guide at <a href="https://yaml-multiline.info/">yaml-multiline.info</a> for more examples.</p>
 
-<h4>2.1.6 Anchors, Aliases, and Tags</h4>
+<h4 id="anchors-aliases-and-tags">2.1.17 Anchors, Aliases, and Tags</h4>
 
-<h4>Anchors and Aliases</h4>
+<h4 id="anchors-and-aliases">2.1.18 Anchors and Aliases</h4>
 <p>Reuse complex structures:</p>
 <pre><code class="language-yaml"># Define an anchor
 defaults: &amp;defaults
@@ -558,7 +517,7 @@ service2:
   &lt;&lt;: *defaults
   name: Service B</code></pre>
 
-<h4>Quoting Rules</h4>
+<h4 id="quoting-rules">2.1.19 Quoting Rules</h4>
 <ul>
   <li>Single quotes <code>'...'</code>: No escape processing</li>
   <li>Double quotes <code>"..."</code>: Escape processing enabled</li>
@@ -570,15 +529,13 @@ path: '/home/user/file.txt'
 # Double quotes - escape special chars
 regex: ".*"</code></pre>
 </section>
-
 <hr>
-
 <section id="what-yaml-works-with">
-<h2>3. What YAML Works With</h2>
+<h2 id="what-yaml-works-with">3. What YAML Works With</h2>
 
-<h3>3.1 Configuration Management Tools</h3>
+<h3 id="configuration-management-tools">3.1 Configuration Management Tools</h3>
 
-<h4>Docker &amp; Containerization</h4>
+<h4 id="docker-and-containerization">3.1.1 Docker &amp; Containerization</h4>
 <pre><code class="language-yaml"># docker-compose.yml
 version: '3.8'
 services:
@@ -591,7 +548,7 @@ services:
     environment:
       - DATABASE_URL=postgres://db:5432/app</code></pre>
 
-<h4>Kubernetes</h4>
+<h4 id="kubernetes">3.1.2 Kubernetes</h4>
 <pre><code class="language-yaml"># deployment.yaml
 apiVersion: apps/v1
 kind: Deployment
@@ -613,7 +570,7 @@ spec:
           ports:
             - containerPort: 8080</code></pre>
 
-<h4>CI/CD (GitHub Actions, GitLab CI)</h4>
+<h4 id="ci-cd">3.1.3 CI/CD (GitHub Actions, GitLab CI)</h4>
 <pre><code class="language-yaml"># .github/workflows/ci.yml
 name: CI Pipeline
 on:
@@ -626,7 +583,7 @@ jobs:
       - uses: actions/checkout@v3
       - run: npm test</code></pre>
 
-<h4>Ansible</h4>
+<h4 id="ansible">3.1.4 Ansible</h4>
 <pre><code class="language-yaml"># playbook.yml
 - name: Deploy web application
   hosts: webservers
@@ -648,9 +605,9 @@ jobs:
         name: nginx
         state: started</code></pre>
 
-<h3>3.2 Programming Languages</h3>
+<h3 id="programming-languages">3.2 Programming Languages</h3>
 
-<h4>Python</h4>
+<h4 id="python">3.2.1 Python</h4>
 <pre><code class="language-python">import yaml
 
 # Load YAML file
@@ -663,15 +620,14 @@ print(config['database']['host'])
 # Write YAML
 with open('output.yaml', 'w') as f:
     yaml.dump(data, f)</code></pre>
-
 <div class="callout callout-danger">
-  <strong>Always use <code>safe_load()</code></strong> in production. The <code>yaml.load()</code> function can execute arbitrary Python code. PyYAML also supports <code>yaml.safe_load()</code> and <code>yaml.safe_dump()</code> for secure parsing. Rule of thumb: never use bare <code>yaml.load()</code> without a <code>Loader=</code> argument.
+<strong>Always use <code>safe_load()</code></strong> in production. The <code>yaml.load()</code> function can execute arbitrary Python code. PyYAML also supports <code>yaml.safe_load()</code> and <code>yaml.safe_dump()</code> for secure parsing. Rule of thumb: never use bare <code>yaml.load()</code> without a <code>Loader=</code> argument.
 </div>
 
-<h4>Java</h4>
+<h4 id="java">3.2.2 Java</h4>
 <p>SnakeYAML and SnakeYAML Engine are the most popular YAML libraries for Java. Libraries for 40+ languages are listed at <a href="https://yaml.org/libraries/">yaml.org/libraries/</a>.</p>
 
-<h4>Node.js</h4>
+<h4 id="node-js">3.2.3 Node.js</h4>
 <pre><code class="language-javascript">const yaml = require('js-yaml');
 
 // Load
@@ -680,15 +636,15 @@ const data = yaml.load(fs.readFileSync('config.yaml', 'utf8'));
 // Dump
 const yamlString = yaml.dump(data);</code></pre>
 
-<h4>Go</h4>
+<h4 id="go">3.2.4 Go</h4>
 <pre><code class="language-go">import "gopkg.in/yaml.v3"
 
 var config Config
 err := yaml.Unmarshal(yamlData, &amp;config)</code></pre>
 
-<h3>3.3 Tools and Utilities</h3>
+<h3 id="tools-and-utilities">3.3 Tools and Utilities</h3>
 
-<h4>YAML Validators</h4>
+<h4 id="yaml-validators">3.3.1 YAML Validators</h4>
 <ul>
   <li><strong>yamllint</strong>: Linting for YAML files
     <pre><code class="language-bash">yamllint config.yaml</code></pre>
@@ -700,7 +656,7 @@ yq '.database.port = 5433' config.yaml</code></pre>
   </li>
 </ul>
 
-<h4>Formatters</h4>
+<h4 id="formatters">3.3.2 Formatters</h4>
 <ul>
   <li><strong>prettier</strong>: With YAML plugin
     <pre><code class="language-bash">prettier --plugin=@prettier/plugin-yaml config.yaml</code></pre>
@@ -713,10 +669,10 @@ yq '.database.port = 5433' config.yaml</code></pre>
   </li>
 </ul>
 
-<h4>Online Tools &amp; Resources</h4>
+<h4 id="online-tools-and-resources">3.3.3 Online Tools &amp; Resources</h4>
 <table>
   <thead>
-    <tr><th>Tool</th><th>URL</th><th>Purpose</th></tr>
+    <tr><th scope="col">Tool</th><th scope="col">URL</th><th scope="col">Purpose</th></tr>
   </thead>
   <tbody>
     <tr><td>YAML Playground</td><td><a href="https://play.yaml.com/">play.yaml.com</a></td><td>Try YAML interactively, compare parser outputs</td></tr>
@@ -726,32 +682,30 @@ yq '.database.port = 5433' config.yaml</code></pre>
   </tbody>
 </table>
 
-<h4>Editors</h4>
+<h4 id="editors">3.3.4 Editors</h4>
 <ul>
   <li><strong>VS Code</strong>: Native YAML IntelliSense</li>
   <li><strong>Sublime Text</strong>: YAML package</li>
   <li><strong>Vim/Neovim</strong>: YAML plugins</li>
 </ul>
 
-<h3>3.4 JSON and XML</h3>
+<h3 id="json-and-xml">3.4 JSON and XML</h3>
 
-<h4>YAML to JSON Conversion</h4>
+<h4 id="yaml-to-json-conversion">3.4.1 YAML to JSON Conversion</h4>
 <pre><code class="language-yaml"># YAML
 name: John
 age: 30
 hobbies:
   - reading
   - coding</code></pre>
-
 <pre><code class="language-json">{
   "name": "John",
   "age": 30,
   "hobbies": ["reading", "coding"]
 }</code></pre>
-
 <p><strong>Tools for conversion:</strong></p>
 <pre><code class="language-bash"># Using yq
-yq '.' config.yaml > output.json
+yq '.' config.yaml &gt; output.json
 
 # Using Python
 import yaml
@@ -761,10 +715,10 @@ with open('config.yaml') as f:
 with open('config.json', 'w') as f:
     json.dump(data, f)</code></pre>
 
-<h4>YAML vs JSON Comparison</h4>
+<h4 id="yaml-vs-json-comparison">3.4.2 YAML vs JSON Comparison</h4>
 <table>
   <thead>
-    <tr><th>Feature</th><th>YAML</th><th>JSON</th></tr>
+    <tr><th scope="col">Feature</th><th scope="col">YAML</th><th scope="col">JSON</th></tr>
   </thead>
   <tbody>
     <tr><td>Syntax</td><td>Indentation</td><td>Braces/Brackets</td></tr>
@@ -776,9 +730,9 @@ with open('config.json', 'w') as f:
   </tbody>
 </table>
 
-<h3>3.5 Other Formats</h3>
+<h3 id="other-formats">3.5 Other Formats</h3>
 
-<h4>TOML (Tom's Obvious, Minimal Language)</h4>
+<h4 id="toml">3.5.1 TOML (Tom's Obvious, Minimal Language)</h4>
 <pre><code class="language-toml"># Similar to YAML but different syntax
 [database]
 host = "localhost"
@@ -787,13 +741,11 @@ port = 5432
 [server]
 name = "myapp"</code></pre>
 </section>
-
 <hr>
-
 <section id="best-practices">
-<h2>4. Best Practices</h2>
+<h2 id="best-practices">4. Best Practices</h2>
 
-<h3>Do's</h3>
+<h3 id="dos">4.1 Do's</h3>
 
 <p><span class="alert alert-green">✅</span> <strong>Use consistent indentation</strong> (2 spaces is standard)</p>
 <pre><code class="language-yaml">database:
@@ -811,7 +763,7 @@ production:
 <pre><code class="language-yaml">path: "/home/user/file.txt"
 regex: "^[a-z]+$"</code></pre>
 
-<h3>Don'ts</h3>
+<h3 id="donts">4.2 Don'ts</h3>
 
 <p><span class="alert alert-red">❌</span> <strong>Don't use tabs</strong> (use 2 spaces)</p>
 <p><span class="alert alert-red">❌</span> <strong>Don't mix indentation styles</strong></p>
@@ -829,15 +781,14 @@ level1:
       level4:
         value: data</code></pre>
 </section>
-
 <hr>
 
-<section id="further-reading">
-<h2>5. Further Reading &amp; References</h2>
+<section id="further-reading-and-references">
+<h2 id="further-reading-and-references">5. Further Reading &amp; References</h2>
 
 <table>
   <thead>
-    <tr><th>Resource</th><th>URL</th><th>Description</th></tr>
+    <tr><th scope="col">Resource</th><th scope="col">URL</th><th scope="col">Description</th></tr>
   </thead>
   <tbody>
     <tr><td>YAML Specification 1.2.2</td><td><a href="https://yaml.org/spec/1.2.2/">yaml.org/spec/1.2.2/</a></td><td>The official language spec</td></tr>
@@ -853,13 +804,10 @@ level1:
   </tbody>
 </table>
 </section>
-
 </main>
-
 <script>
-// === Theme Toggle ===
 (function() {
-  const saved = localStorage.getItem('yaml-tutorial-theme');
+  var saved = localStorage.getItem('yaml-tutorial-theme');
   if (saved === 'light') {
     document.body.classList.add('light-theme');
     document.getElementById('theme-toggle').textContent = 'Dark';
@@ -867,89 +815,82 @@ level1:
 })();
 
 function toggleTheme() {
-  const body = document.body;
-  const btn = document.getElementById('theme-toggle');
+  var body = document.body;
+  var btn = document.getElementById('theme-toggle');
   body.classList.toggle('light-theme');
-  const isLight = body.classList.contains('light-theme');
+  var isLight = body.classList.contains('light-theme');
   btn.textContent = isLight ? 'Dark' : 'Light';
   localStorage.setItem('yaml-tutorial-theme', isLight ? 'light' : 'dark');
 }
 
-// === Mobile Menu Toggle ===
+document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+
 function toggleMenu() {
   document.getElementById('sidebar').classList.toggle('open');
 }
+
+document.getElementById('menu-toggle').addEventListener('click', toggleMenu);
+
 document.addEventListener('click', function(e) {
-  const sidebar = document.getElementById('sidebar');
-  const menuBtn = document.getElementById('menu-toggle');
+  var sidebar = document.getElementById('sidebar');
+  var menuBtn = document.getElementById('menu-toggle');
   if (window.innerWidth <= 768 && sidebar.classList.contains('open') &&
       !sidebar.contains(e.target) && !menuBtn.contains(e.target)) {
     sidebar.classList.remove('open');
   }
 });
 
-// === Table of Contents ===
 function buildTOC() {
-  const toc = document.getElementById('toc-list');
-  const sections = document.querySelectorAll('#content h2, #content h3, #content h4');
-  const stack = [toc];
-  const sectionCounters = [0, 0, 0];
+  var toc = document.getElementById('toc-list');
+  var headings = document.querySelectorAll('#content h2, #content h3, #content h4');
+  var stack = [toc];
+  var counters = [0, 0, 0];
 
-  sections.forEach(function(heading) {
-    if (!heading.id) {
-      heading.id = heading.textContent.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  headings.forEach(function(h) {
+    if (!h.id) {
+      h.id = h.textContent.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     }
+    var level = h.tagName === 'H2' ? 0 : h.tagName === 'H3' ? 1 : 2;
+    counters[level]++;
+    for (var i = level + 1; i < 3; i++) counters[i] = 0;
+    var num = counters.slice(0, level + 1).join('.');
+    var displayText = h.textContent.replace(/^[\d.]+\.\s*/, '').replace(/^\d+\s*/, '');
+    h.innerHTML = num + '. ' + displayText;
 
-    const level = heading.tagName === 'H2' ? 0 : heading.tagName === 'H3' ? 1 : 2;
-    sectionCounters[level]++;
-    for (let i = level + 1; i < 3; i++) sectionCounters[i] = 0;
-
-    const number = sectionCounters.slice(0, level + 1).join('.');
-    heading.textContent = number + '. ' + heading.textContent.replace(/^\d+\.\s*/, '');
-
-    const li = document.createElement('li');
-    const a = document.createElement('a');
-    a.href = '#' + heading.id;
-    a.innerHTML = '<span class="toc-number">' + number + '</span> ' + heading.textContent.replace(/^[\d.]+\.\s*/, '');
+    var li = document.createElement('li');
+    var a = document.createElement('a');
+    a.href = '#' + h.id;
+    a.innerHTML = '<span class="toc-number">' + num + '</span> ' + displayText;
     li.appendChild(a);
-
-    const levelClass = 'toc-h' + (level + 2);
-    li.className = levelClass;
-
-    const parentList = stack[level];
-    if (parentList) {
-      parentList.appendChild(li);
-    }
-
+    li.className = 'toc-h' + (level + 2);
+    var parentList = stack[level];
+    if (parentList) parentList.appendChild(li);
     if (level === 0) {
-      const sub = document.createElement('ul');
+      var sub = document.createElement('ul');
       li.appendChild(sub);
       stack[1] = sub;
     } else if (level === 1) {
-      const sub = document.createElement('ul');
+      var sub = document.createElement('ul');
       li.appendChild(sub);
       stack[2] = sub;
     }
-
     stack[0] = toc;
   });
 }
 buildTOC();
 
-// === Active TOC tracking ===
 (function() {
-  const tocLinks = document.querySelectorAll('#sidebar a');
-  const sections = [];
+  var tocLinks = document.querySelectorAll('#sidebar a');
+  var sections = [];
   tocLinks.forEach(function(link) {
-    const id = link.getAttribute('href').slice(1);
-    const el = document.getElementById(id);
+    var id = link.getAttribute('href').slice(1);
+    var el = document.getElementById(id);
     if (el) sections.push({ el: el, link: link });
   });
-
   function updateActive() {
-    const scrollY = window.scrollY + 120;
-    let active = null;
-    for (let i = sections.length - 1; i >= 0; i--) {
+    var scrollY = window.scrollY + 120;
+    var active = null;
+    for (var i = sections.length - 1; i >= 0; i--) {
       if (sections[i].el.offsetTop <= scrollY) {
         active = sections[i];
         break;
@@ -958,71 +899,42 @@ buildTOC();
     tocLinks.forEach(function(l) { l.classList.remove('active'); });
     if (active) active.link.classList.add('active');
   }
-
-  window.addEventListener('scroll', updateActive);
+  window.addEventListener('scroll', updateActive, { passive: true });
   updateActive();
 })();
 
-// === Syntax Highlighting ===
 function highlightYAML(code) {
-  const lines = code.split('\n');
+  var lines = code.split('\n');
   return lines.map(function(line) {
-    // Comments
-    let comment = '';
-    let body = line;
-    const ci = line.indexOf(' #');
-    if (ci !== -1) {
-      body = line.slice(0, ci);
-      comment = line.slice(ci);
-    }
-
-    // Highlight body
-    let hlBody = escapeHtml(body);
-
-    // Block scalar indicators
+    var comment = '';
+    var body = line;
+    var ci = line.indexOf(' #');
+    if (ci !== -1) { body = line.slice(0, ci); comment = line.slice(ci); }
+    var hlBody = escapeHtml(body);
     hlBody = hlBody.replace(/^(\s*)([|>][+-]?\s*)$/gm, '$1<span class="hl-indicator">$2</span>');
-
-    // Anchors & aliases
     hlBody = hlBody.replace(/(&amp;[\w.-]+)/g, '<span class="hl-anchor">$1</span>');
     hlBody = hlBody.replace(/(\*[\w.-]+)/g, '<span class="hl-alias">$1</span>');
     hlBody = hlBody.replace(/(&lt;&lt;:)/g, '<span class="hl-keyword">$1</span>');
-
-    // Key-value pairs: key: value
-    hlBody = hlBody.replace(/^(\s*)([\w.-]+)(\s*:\s*)(.*)$/m, function(match, indent, key, colon, value) {
-      const hlKey = '<span class="hl-key">' + key + '</span>' + '<span class="hl-punctuation">:</span>';
-      const hlVal = highlightValue(value.trim());
-      const spacing = value.slice(0, value.length - value.trimStart().length);
-      return indent + hlKey + spacing + hlVal;
+    hlBody = hlBody.replace(/^(\s*)([\w.-]+)(\s*:\s*)(.*)$/m, function(m, indent, key, colon, value) {
+      var hlKey = '<span class="hl-key">' + key + '</span><span class="hl-punctuation">:</span>';
+      var spacing = value.slice(0, value.length - value.trimStart().length);
+      return indent + hlKey + spacing + highlightValue(value.trim());
     });
-
-    // List items
-    hlBody = hlBody.replace(/^(\s*)(-\s+)(.*)$/m, function(match, indent, dash, value) {
+    hlBody = hlBody.replace(/^(\s*)(-\s+)(.*)$/m, function(m, indent, dash, value) {
       return indent + '<span class="hl-indicator">' + escapeHtml(dash) + '</span>' + highlightValue(value.trim());
     });
-
-    // Flow style brackets
     hlBody = hlBody.replace(/(\{|\}|\[|\])/g, '<span class="hl-punctuation">$1</span>');
-
-    // Highlight comment
-    if (comment) {
-      hlBody += '<span class="hl-comment">' + escapeHtml(comment) + '</span>';
-    }
-
+    if (comment) hlBody += '<span class="hl-comment">' + escapeHtml(comment) + '</span>';
     return hlBody;
   }).join('\n');
 }
 
 function highlightValue(val) {
   if (!val) return '';
-  // Null
   if (/^(null|~)$/i.test(val)) return '<span class="hl-null">' + val + '</span>';
-  // Boolean
   if (/^(true|false|yes|no|on|off)$/i.test(val)) return '<span class="hl-bool">' + val + '</span>';
-  // Number (int or float)
   if (/^-?\d+(\.\d+)?$/.test(val)) return '<span class="hl-num">' + val + '</span>';
-  // String (quoted)
   if (/^["']/.test(val)) return '<span class="hl-str">' + val + '</span>';
-  // String (unquoted)
   return '<span class="hl-str">' + val + '</span>';
 }
 
@@ -1031,46 +943,46 @@ function escapeHtml(str) {
 }
 
 function highlightPython(code) {
-  const lines = code.split('\n');
+  var lines = code.split('\n');
   return lines.map(function(line) {
-    let hl = escapeHtml(line);
+    var hl = escapeHtml(line);
     hl = hl.replace(/\b(import|from|def|class|with|open|as|for|in|if|else|elif|return|print|try|except|raise|while|break|continue|and|or|not|is|None|True|False)\b/g, '<span class="hl-keyword">$1</span>');
     hl = hl.replace(/\b(yaml|json)\b/g, '<span class="hl-builtin">$1</span>');
-    hl = hl.replace(/(['"])(?:(?!\1|\\).|\\.)*\1/g, '<span class="hl-string">$&</span>');
+    hl = hl.replace(/(['"])(?:(?!\1|\\).|\\.)*\1/g, '<span class="hl-str">$&</span>');
     hl = hl.replace(/#.*$/g, '<span class="hl-comment">$&</span>');
     return hl;
   }).join('\n');
 }
 
 function highlightJS(code) {
-  const lines = code.split('\n');
+  var lines = code.split('\n');
   return lines.map(function(line) {
-    let hl = escapeHtml(line);
+    var hl = escapeHtml(line);
     hl = hl.replace(/\b(const|let|var|function|return|if|else|for|while|import|require|from|async|await|new|try|catch|throw|true|false|null|undefined)\b/g, '<span class="hl-keyword">$1</span>');
-    hl = hl.replace(/(['"`])(?:(?!\1|\\).|\\.)*\1/g, '<span class="hl-string">$&</span>');
+    hl = hl.replace(/(['"`])(?:(?!\1|\\).|\\.)*\1/g, '<span class="hl-str">$&</span>');
     hl = hl.replace(/\/\/.*$/g, '<span class="hl-comment">$&</span>');
     return hl;
   }).join('\n');
 }
 
 function highlightGo(code) {
-  const lines = code.split('\n');
+  var lines = code.split('\n');
   return lines.map(function(line) {
-    let hl = escapeHtml(line);
+    var hl = escapeHtml(line);
     hl = hl.replace(/\b(import|package|func|var|type|struct|interface|map|string|int|bool|error|nil|true|false|if|else|for|range|return|err)\b/g, '<span class="hl-keyword">$1</span>');
-    hl = hl.replace(/(['"`])(?:(?!\1|\\).|\\.)*\1/g, '<span class="hl-string">$&</span>');
+    hl = hl.replace(/(['"`])(?:(?!\1|\\).|\\.)*\1/g, '<span class="hl-str">$&</span>');
     hl = hl.replace(/\/\/.*$/g, '<span class="hl-comment">$&</span>');
     return hl;
   }).join('\n');
 }
 
 function highlightJSON(code) {
-  const lines = code.split('\n');
+  var lines = code.split('\n');
   return lines.map(function(line) {
-    let hl = escapeHtml(line);
+    var hl = escapeHtml(line);
     hl = hl.replace(/"([^"]+)":/g, '<span class="hl-key">"$1"</span><span class="hl-punctuation">:</span>');
-    hl = hl.replace(/:\s*"(.*?)"/g, ': <span class="hl-string">"$1"</span>');
-    hl = hl.replace(/:\s*(\d+(\.\d+)?)/g, ': <span class="hl-number">$1</span>');
+    hl = hl.replace(/:\s*"(.*?)"/g, ': <span class="hl-str">"$1"</span>');
+    hl = hl.replace(/:\s*(\d+(\.\d+)?)/g, ': <span class="hl-num">$1</span>');
     hl = hl.replace(/:\s*(true|false|null)/g, ': <span class="hl-bool">$1</span>');
     hl = hl.replace(/(\{|\}|\[|\])/g, '<span class="hl-punctuation">$1</span>');
     return hl;
@@ -1078,15 +990,15 @@ function highlightJSON(code) {
 }
 
 function highlightTOML(code) {
-  const lines = code.split('\n');
+  var lines = code.split('\n');
   return lines.map(function(line) {
-    let hl = escapeHtml(line);
+    var hl = escapeHtml(line);
     hl = hl.replace(/^(\[[^\]]+\])/gm, '<span class="hl-key">$1</span>');
-    hl = hl.replace(/^(\s*)([\w.-]+)(\s*=\s*)(.*)$/m, function(match, indent, key, eq, val) {
-      const v = val.trim();
-      let hlVal;
-      if (/^["']/.test(v)) hlVal = '<span class="hl-string">' + v + '</span>';
-      else if (/^\d+(\.\d+)?$/.test(v)) hlVal = '<span class="hl-number">' + v + '</span>';
+    hl = hl.replace(/^(\s*)([\w.-]+)(\s*=\s*)(.*)$/m, function(m, indent, key, eq, val) {
+      var v = val.trim();
+      var hlVal;
+      if (/^["']/.test(v)) hlVal = '<span class="hl-str">' + v + '</span>';
+      else if (/^\d+(\.\d+)?$/.test(v)) hlVal = '<span class="hl-num">' + v + '</span>';
       else if (/^(true|false)$/i.test(v)) hlVal = '<span class="hl-bool">' + v + '</span>';
       else hlVal = escapeHtml(v);
       return indent + '<span class="hl-key">' + escapeHtml(key) + '</span> <span class="hl-punctuation">=</span> ' + hlVal;
@@ -1097,22 +1009,22 @@ function highlightTOML(code) {
 }
 
 function highlightBash(code) {
-  const lines = code.split('\n');
+  var lines = code.split('\n');
   return lines.map(function(line) {
-    let hl = escapeHtml(line);
+    var hl = escapeHtml(line);
     hl = hl.replace(/#.*$/g, '<span class="hl-comment">$&</span>');
     hl = hl.replace(/\$[a-zA-Z_][\w]*/g, '<span class="hl-variable">$&</span>');
-    hl = hl.replace(/`[^`]*`/g, '<span class="hl-string">$&</span>');
+    hl = hl.replace(/`[^`]*`/g, '<span class="hl-str">$&</span>');
     return hl;
   }).join('\n');
 }
 
 function applyHighlighting() {
   document.querySelectorAll('pre code[class*="language-"]').forEach(function(block) {
-    const lang = block.className.match(/language-(\w+)/);
+    var lang = block.className.match(/language-(\w+)/);
     if (!lang) return;
-    const code = block.textContent;
-    let highlighted;
+    var code = block.textContent;
+    var highlighted;
     switch (lang[1]) {
       case 'yaml': highlighted = highlightYAML(code); break;
       case 'python': highlighted = highlightPython(code); break;
@@ -1128,13 +1040,12 @@ function applyHighlighting() {
 }
 applyHighlighting();
 
-// === Copy Buttons ===
 document.querySelectorAll('pre').forEach(function(pre) {
-  const btn = document.createElement('button');
+  var btn = document.createElement('button');
   btn.className = 'copy-btn';
   btn.textContent = 'Copy';
   btn.addEventListener('click', function() {
-    const code = pre.querySelector('code');
+    var code = pre.querySelector('code');
     if (!code) return;
     navigator.clipboard.writeText(code.textContent).then(function() {
       btn.textContent = 'Copied!';
