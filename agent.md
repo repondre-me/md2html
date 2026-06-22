@@ -39,6 +39,16 @@ All Markdown source files must follow **CommonMark** (<https://spec.commonmark.o
 - Callout markers (`[!INFO]`, `[!WARNING]`, `[!DANGER]`) appear as the first line of a blockquote.
 - YAML front matter is delimited by `---` at the very start of the file, before any other content.
 
+### Heading Context
+
+Before writing or editing a Markdown file, audit all headings to ensure they form a proper hierarchy (see spec.md §13.6). Rules:
+
+1. **No level skips** — a heading must not jump more than one level deeper (e.g. `##` → `####` without `###`).
+2. **Children at correct depth** — sub-topics are exactly one level deeper than their parent.
+3. **Peer-parent heuristic** — if a numbered heading at level N (e.g. `#### 3. Collections`) is followed by same-level unnumbered headings (`#### Mappings`), the unnumbered ones are likely children — demote them to `#####`.
+
+If any of these issues are detected, **do not proceed with HTML generation** until the heading levels are corrected.
+
 ## File Writing
 
 When creating files with extensive special characters (backticks, quotes, braces, angle brackets), prefer bash heredocs with `<< 'ENDOFFILE'` to avoid JSON parsing failures in the write tool.

@@ -1062,12 +1062,14 @@ Each file is parsed through both layers. The GFM parser also detects:
 - **Table balance** — mismatched `tr_open` / `tr_close`, `th_open` / `th_close`, or `td_open` / `td_close` indicate malformed tables
 - **YAML front matter** — validated with `yaml.safe_load()` if PyYAML is available
 
+Output from these two parsers may also be passed through a **heading context analysis** (see §13.6) that checks heading hierarchy for structural issues.
+
 ### 13.2 Pass / Fail Criteria
 
 | Tier | Criteria | Exit Code |
 | --- | --- | --- |
-| **PASS** | Zero parse errors, zero indented code blocks, all tables balanced, front matter valid (if present) | `0` |
-| **WARN** | No hard errors, but indented code blocks or empty front matter blocks exist | `1` |
+| **PASS** | Zero parse errors, zero indented code blocks, all tables balanced, front matter valid (if present), heading context clean (if checked) | `0` |
+| **WARN** | No hard errors, but indented code blocks, empty front matter blocks, or heading context issues exist | `1` |
 | **FAIL** | Parse errors, unbalanced tables, invalid YAML, or parser crashes | `2` |
 
 A WARN file still produces valid HTML, but the indented code blocks may not render as intended. A FAIL file should be corrected before conversion.
@@ -1117,6 +1119,28 @@ make validate-ci
 ### 13.5 CI Integration
 
 A GitHub Actions workflow (`.github/workflows/validate.yml`) runs on every push and pull request that touches `*.md`, `tools/validate_md.py`, or `Makefile`. The workflow installs dependencies and runs `make validate-ci`. A non-zero exit code causes the workflow to fail, preventing non-compliant Markdown from being merged.
+
+### 13.6 Heading Context Validation
+
+Heading levels must form a **proper tree hierarchy** — each child heading should be exactly one level deeper than its parent. Violations produce a **WARN** (the document remains readable but the TOC and numbering may not reflect the intended structure).
+
+#### 13.6.1 Checks
+
+| Check | Rule | Example Violation |
+| --- | --- | --- |
+| **No level skips** | A heading must not increase in level by more than 1. | `## Section` → `#### Sub-section` (skip `###`) |
+| **No orphan children** | Every `h5` (or deeper) must have an ancestor at `h4` (or higher) above it. | `##### Orphan` with no preceding `####` within scope |
+| **Proper tree close** | If heading level N+1 appears, level N must reappear before an equal-or-higher heading. | `#### A` → `##### B` → `##### C` → `### D` (B and C are children of A, but D jumps in without A closing — structurally fine if intentional, flagged for review) |
+
+#### 13.6.2 Peer-Parent Heuristic
+
+When a **numbered heading** at level N (e.g. `#### 3. Collections`) is immediately followed by **unnumbered headings at the same level N** (e.g. `#### Mappings`), the unnumbered headings are likely **semantic children** of the numbered parent. They should be demoted to level N+1 (`##### Mappings`) so the TOC hierarchy matches the intended structure.
+
+This heuristic applies to any heading that introduces a category (numbered or topic-introducing text) with subsequent same-level peers that read as sub-topics.
+
+#### 13.6.3 Manual Review
+
+The heading context analysis flags potential issues but cannot fully understand document semantics. Always perform a manual review of the heading tree by reading the generated HTML's TOC sidebar. If a heading appears at the wrong indent level, adjust the source markdown's heading depth accordingly.
 
 ---
 
