@@ -44,7 +44,7 @@ The tool accepts a subset of CommonMark with select GFM extensions.
 
 ATX headings (`#` through `######`) are supported. Setext headings are **not** supported.
 
-The first `# heading` is treated as the **document title** and used for the HTML `<title>` and header bar. All subsequent headings (`##`, `###`, `####`) generate TOC entries and receive automatic section numbering.
+The first `# heading` is treated as the **document title** and used for the HTML `<title>` and header bar. Any subsequent `# heading` is treated as `##` (h2) for numbering and TOC purposes. All subsequent headings (`##`, `###`, `####`) generate TOC entries and receive automatic section numbering.
 
 #### 2.1.2 Fenced Code Blocks
 
@@ -217,6 +217,8 @@ A three-level counter `[h2, h3, h4]` is maintained. As each heading is encounter
 2. Reset all deeper counters to 0.
 3. Store the computed number (e.g., `2.1.3`) on the heading node.
 
+The rendered heading text may be pre-numbered in the HTML source (e.g. `<h2>1. Getting Started</h2>`). The client-side `buildTOC()` function strips existing number prefixes and re-numbers all headings to ensure the displayed numbers always match the TOC, regardless of whether the source was pre-numbered or not.
+
 **3.3.2 TOC Construction**
 
 The transformer builds a TOC tree from all `heading` nodes at levels `h2` through `h4`. Each TOC entry stores:
@@ -252,6 +254,8 @@ The renderer walks the annotated AST depth-first and produces two HTML strings:
 1. **`bodyHtml`** — the main content area (sections, code blocks, tables, etc.)
 2. **`tocHtml`** — the sidebar navigation tree (nested `<ul>`/`<li>` elements)
 
+Each `h2` section and its descendants must be wrapped in a `<section>` element with an `id` attribute matching the heading's auto-generated or explicit ID. Nested `h3`/`h4` sections within an `h2` section are not wrapped in their own `<section>` elements — the `h2` `<section>` serves as the scroll-spy anchor boundary.
+
 **3.4.1 Syntax Highlighting**
 
 When a `code_block` node has a recognized language, its content is passed through a language-specific highlighter that produces tokenized HTML. See §6 for the token specification.
@@ -261,6 +265,10 @@ For unrecognized or missing languages, the code is HTML-escaped and wrapped in `
 **3.4.2 Code Copy Buttons**
 
 JavaScript (see §4.4) injects a "Copy" button into each `<pre>` element at runtime. The renderer does **not** add these buttons in the HTML — they are added client-side.
+
+**3.4.3 Code Blocks Inside Lists**
+
+When a fenced code block appears inside a list item, it is rendered as a standard `<pre><code>` block. The code block's left margin should align with the list item's text content (not the list marker). The renderer should not apply list-item padding or indentation to the code block beyond what the `<pre>` element's default styling provides.
 
 ### 3.5 Stage 4 — Assembler
 
@@ -334,7 +342,7 @@ Two sets of CSS custom properties are defined under `:root` (dark theme) and `bo
 The theme toggle button calls `toggleTheme()` which:
 1. Toggles `light-theme` class on `<body>`
 2. Updates button text ("Light" ↔ "Dark")
-3. Persists choice in `localStorage` keyed as `md2html-theme`
+3. Persists choice in `localStorage` keyed as `md2html-theme` (implementations generating multiple standalone documents should use unique keys per document, e.g. `{filename-slug}-theme`, to avoid theme conflicts when several documents are open simultaneously)
 
 On page load, any saved preference is applied before rendering (`<script>` runs at end of `<body>` to avoid flash).
 
@@ -615,6 +623,16 @@ Lines are processed in order:
 - Syntax highlighting runs at build time (not in the browser), so code complexity does not affect page load.
 - Scroll-spy uses a single scroll listener with `{ passive: true }`.
 - The TOC is built once; no dynamic re-rendering occurs after page load.
+
+### 7.4 Content Authoring Guidelines
+
+**7.4.1 External URL Verification**
+
+All external reference URLs included in the Markdown source should be verified as reachable (HTTP 200) before publication. URL paths may differ from expected locations — for example, some sites place documentation at `/section/page-name/` rather than `/section/sub-section/page-name/`. Automated link checking is recommended as part of the build pipeline.
+
+**7.4.2 Security Considerations**
+
+While the renderer HTML-escapes code block content before tokenization (§4.3.3), raw HTML passthrough (§2.1.8) allows arbitrary HTML elements. Authors should not source content from untrusted origins. The clipboard API copy mechanism (§4.4) falls back silently when `navigator.clipboard` is unavailable (e.g. insecure HTTP contexts).
 
 ---
 
@@ -938,6 +956,23 @@ The full JavaScript template is organized in this execution order:
 7. `escapeHtml()` utility
 8. `applyHighlighting()` — walk `<pre><code>` elements
 9. Copy button injection — iterate `<pre>` elements
+
+---
+
+## 11. Output Validation
+
+Generated HTML output should be verified against the following criteria:
+
+| Check | Method |
+|-------|--------|
+| **Valid HTML** | Parse with a standards-compliant parser; fix any structural errors |
+| **Theme toggle** | Toggle dark/light; verify CSS custom properties swap correctly |
+| **Mobile layout** | Test at viewport width <768px; sidebar hides off-screen, hamburger button appears |
+| **Print layout** | Print preview; sidebar, header bar, copy buttons, and toggle buttons must be hidden |
+| **Scroll-spy** | Scroll through the document; verify the active TOC link updates to match the current section |
+| **Copy button** | Click a code block's copy button; verify "Copied!" feedback appears and clipboard content matches the code block |
+| **No-JS degradation** | Disable JavaScript; verify the document remains fully readable, all content is visible, and no empty containers remain |
+| **External links** | Verify all reference URLs return HTTP 200; flag any that redirect or return errors |
 
 ---
 
