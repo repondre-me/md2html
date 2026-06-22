@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YAML Tutorial</title>
+<style>
+:root {
+  --base: #1e1e2e;
+  --mantle: #181825;
+  --crust: #11111b;
+  --surface0: #313244;
+  --surface1: #45475a;
+  --text: #cdd6f4;
+  --subtext0: #a6adc8;
+  --subtext1: #bac2de;
+  --blue: #89b4fa;
+  --mauve: #cba6f7;
+  --green: #a6e3a1;
+  --yellow: #f9e2af;
+  --red: #f38ba8;
+  --teal: #94e2d5;
+  --pink: #f5c2e7;
+  --peach: #fab387;
+  --overlay0: #6c7086;
+  --sidebar-width: 260px;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --mono: "SF Mono", "Fira Code", "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  --radius: 8px;
+}
+body.light-theme {
+  --base: #eff1f5;
+  --mantle: #e6e9ef;
+  --crust: #dce0e8;
+  --surface0: #ccd0da;
+  --surface1: #bcc0cc;
+  --text: #4c4f69;
+  --subtext0: #6c6f85;
+  --subtext1: #5c5f77;
+  --blue: #1e66f5;
+  --mauve: #8839ef;
+  --green: #40a02b;
+  --yellow: #df8e1d;
+  --red: #d20f39;
+  --teal: #179299;
+  --pink: #ea76cb;
+  --peach: #fe640b;
+  --overlay0: #9ca0b0;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font);
+  background: var(--base);
+  color: var(--text);
+  line-height: 1.7;
+  font-size: 16px;
+}
+
+/* Header */
+#header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  background: var(--crust);
+  border-bottom: 1px solid var(--surface0);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+}
+#header h1 {
+  font-size: 1.2rem;
+  color: var(--blue);
+  font-weight: 700;
+}
+#header-actions { display: flex; gap: 12px; align-items: center; }
+#theme-toggle {
+  background: var(--surface0);
+  border: 1px solid var(--surface1);
+  color: var(--text);
+  padding: 6px 14px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-family: var(--font);
+  transition: background 0.2s;
+}
+#theme-toggle:hover { background: var(--surface1); }
+#menu-toggle {
+  display: none;
+  background: var(--surface0);
+  border: 1px solid var(--surface1);
+  color: var(--text);
+  padding: 6px 12px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: 1.2rem;
+  font-family: var(--font);
+}
+
+/* Sidebar */
+#sidebar {
+  position: fixed;
+  top: 60px; left: 0;
+  width: var(--sidebar-width);
+  height: calc(100vh - 60px);
+  overflow-y: auto;
+  background: var(--mantle);
+  border-right: 1px solid var(--surface0);
+  padding: 16px 0;
+  z-index: 90;
+}
+#sidebar ul { list-style: none; }
+#sidebar > ul { padding: 0; }
+#sidebar li { }
+#sidebar a {
+  display: block;
+  padding: 6px 20px;
+  color: var(--subtext0);
+  text-decoration: none;
+  font-size: 0.88rem;
+  transition: color 0.15s, background 0.15s;
+  border-left: 3px solid transparent;
+}
+#sidebar a:hover {
+  color: var(--text);
+  background: var(--surface0);
+}
+#sidebar a.active {
+  color: var(--blue);
+  border-left-color: var(--blue);
+  background: rgba(137, 180, 250, 0.08);
+}
+#sidebar .toc-h3 { padding-left: 16px; }
+#sidebar .toc-h3 a { font-size: 0.82rem; }
+#sidebar .toc-h4 { padding-left: 32px; }
+#sidebar .toc-h4 a { font-size: 0.78rem; }
+.toc-number { color: var(--overlay0); margin-right: 4px; font-variant-numeric: tabular-nums; }
+
+/* Main content */
+#content {
+  margin-top: 60px;
+  margin-left: var(--sidebar-width);
+  padding: 40px 48px 80px;
+  max-width: 960px;
+}
+
+/* Typography */
+h2 {
+  font-size: 1.65rem;
+  color: var(--blue);
+  margin: 40px 0 16px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--surface0);
+}
+h2:first-of-type { margin-top: 0; }
+h3 {
+  font-size: 1.25rem;
+  color: var(--mauve);
+  margin: 28px 0 12px;
+}
+h4 {
+  font-size: 1.05rem;
+  color: var(--teal);
+  margin: 20px 0 10px;
+}
+p { margin: 0 0 14px; }
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--text); font-weight: 600; }
+em { color: var(--subtext0); }
+
+/* Blockquote */
+blockquote {
+  border-left: 4px solid var(--blue);
+  background: var(--mantle);
+  padding: 12px 18px;
+  margin: 16px 0;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  color: var(--subtext1);
+  font-size: 0.93rem;
+}
+blockquote p { margin: 0 0 4px; }
+blockquote p:last-child { margin: 0; }
+
+/* Code blocks */
+pre {
+  background: var(--crust);
+  border: 1px solid var(--surface0);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin: 12px 0 18px;
+  overflow-x: auto;
+  position: relative;
+  font-size: 0.87rem;
+  line-height: 1.55;
+}
+pre code {
+  font-family: var(--mono);
+  color: var(--text);
+  background: none;
+  padding: 0;
+  font-size: inherit;
+}
+code {
+  font-family: var(--mono);
+  background: var(--mantle);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.88em;
+}
+.copy-btn {
+  position: absolute;
+  top: 8px; right: 8px;
+  background: var(--surface0);
+  border: 1px solid var(--surface1);
+  color: var(--subtext0);
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s, background 0.2s;
+  font-family: var(--font);
+}
+pre:hover .copy-btn { opacity: 1; }
+.copy-btn:hover { background: var(--surface1); color: var(--text); }
+.copy-btn.copied { background: var(--green); color: var(--crust); border-color: var(--green); }
+
+/* Syntax highlighting */
+.hl-key { color: var(--blue); }
+.hl-str { color: var(--green); }
+.hl-num { color: var(--yellow); }
+.hl-bool { color: var(--mauve); }
+.hl-null { color: var(--overlay0); font-style: italic; }
+.hl-comment { color: var(--overlay0); font-style: italic; }
+.hl-anchor { color: var(--teal); }
+.hl-alias { color: var(--teal); }
+.hl-indicator { color: var(--pink); font-weight: 600; }
+.hl-punctuation { color: var(--subtext0); }
+.hl-tag { color: var(--peach); }
+.hl-attr { color: var(--blue); }
+.hl-keyword { color: var(--mauve); }
+.hl-builtin { color: var(--teal); }
+.hl-string { color: var(--green); }
+.hl-number { color: var(--yellow); }
+.hl-operator { color: var(--peach); }
+.hl-function { color: var(--yellow); }
+.hl-variable { color: var(--pink); }
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0 18px;
+  font-size: 0.92rem;
+}
+th, td {
+  padding: 10px 14px;
+  text-align: left;
+  border: 1px solid var(--surface0);
+}
+th {
+  background: var(--mantle);
+  color: var(--blue);
+  font-weight: 600;
+}
+td { background: var(--base); }
+tbody tr:nth-child(even) td { background: var(--mantle); }
+
+/* Horizontal rule */
+hr {
+  border: none;
+  border-top: 1px solid var(--surface0);
+  margin: 36px 0;
+}
+
+/* Lists */
+ul, ol { margin: 0 0 14px; padding-left: 24px; }
+li { margin-bottom: 4px; }
+li > ul, li > ol { margin-bottom: 0; }
+
+/* Callouts */
+.callout {
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin: 16px 0;
+  font-size: 0.92rem;
+}
+.callout-warning {
+  background: rgba(249, 226, 175, 0.1);
+  border-left: 4px solid var(--yellow);
+}
+.callout-danger {
+  background: rgba(243, 139, 168, 0.1);
+  border-left: 4px solid var(--red);
+}
+.callout-info {
+  background: rgba(137, 180, 250, 0.1);
+  border-left: 4px solid var(--blue);
+}
+
+/* Inline alert */
+.alert {
+  display: inline-block;
+  font-weight: 600;
+  padding: 0 2px;
+}
+.alert-red { color: var(--red); }
+.alert-green { color: var(--green); }
+
+/* Mobile */
+@media (max-width: 768px) {
+  #menu-toggle { display: block; }
+  #sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    width: 100%;
+    max-width: 300px;
+  }
+  #sidebar.open { transform: translateX(0); }
+  #content {
+    margin-left: 0;
+    padding: 20px 18px 60px;
+  }
+  pre { font-size: 0.8rem; padding: 12px 14px; }
+  .copy-btn { opacity: 1; }
+}
+
+/* Print */
+@media print {
+  #sidebar, #header, .copy-btn, #theme-toggle, #menu-toggle { display: none !important; }
+  #content { margin-left: 0; margin-top: 0; padding: 20px; }
+  body { --base: #fff; --text: #000; --mantle: #f5f5f5; --crust: #eee; --surface0: #ddd; --blue: #1e66f5; --mauve: #8839ef; --green: #40a02b; --red: #d20f39; }
+}
+</style>
+</head>
+<body>
+
+<header id="header">
+  <h1>YAML Tutorial</h1>
+  <div id="header-actions">
+    <button id="theme-toggle" onclick="toggleTheme()">Light</button>
+    <button id="menu-toggle" onclick="toggleMenu()" aria-label="Toggle navigation">☰</button>
+  </div>
+</header>
+
+<nav id="sidebar" aria-label="Table of Contents">
+  <ul id="toc-list"></ul>
+</nav>
+
+<main id="content">
+
+<section id="what-is-yaml">
+<h2>1. What Is YAML and What Does It Do?</h2>
+
+<h3>1.1 The Basics</h3>
+<p><strong>YAML</strong> (YAML Ain't Markup Language) is a human-readable data serialization format. Despite its name, it's not primarily a markup language like XML or HTML—it's a <strong>data format</strong> designed to store and transmit data in a way that's easy for humans to read and write.</p>
+
+<blockquote>
+<p><strong>File extension</strong>: YAML files use <code>.yaml</code> (preferred) or <code>.yml</code> (legacy). Both are valid, but modern tools and the spec recommend <code>.yaml</code>.</p>
+<p><strong>Current version</strong>: YAML 1.2.2 (October 2021). The full specification is available at <a href="https://yaml.org/spec/1.2.2/">yaml.org/spec/1.2.2/</a>. Some older libraries (e.g., PyYAML, libyaml) still implement YAML 1.1, so check which version your tools support.</p>
+</blockquote>
+
+<h3>1.2 What YAML Does</h3>
+<p>YAML serves as a <strong>structured data format</strong> that:</p>
+<ul>
+  <li><strong>Stores configuration</strong> for applications, services, and infrastructure</li>
+  <li><strong>Exchanges data</strong> between different systems and programming languages</li>
+  <li><strong>Documents information</strong> in a structured, readable format</li>
+  <li><strong>Simplifies complex data</strong> with clean indentation instead of brackets and braces</li>
+</ul>
+
+<h3>1.3 Common Use Cases</h3>
+<table>
+  <thead>
+    <tr><th>Use Case</th><th>Examples</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Configuration Files</strong></td><td>Docker, Kubernetes, CI/CD pipelines</td></tr>
+    <tr><td><strong>Data Exchange</strong></td><td>API responses, data sharing between apps</td></tr>
+    <tr><td><strong>Documentation</strong></td><td>Markdown-like configuration docs</td></tr>
+    <tr><td><strong>Testing</strong></td><td>Test fixtures and mock data</td></tr>
+  </tbody>
+</table>
+</section>
+
+<hr>
+
+<section id="how-yaml-works">
+<h2>2. How YAML Works</h2>
+
+<h3>2.1 Core Syntax</h3>
+
+<h4>2.1.1 Basic Structure</h4>
+<p>YAML uses <strong>indentation</strong> to define structure, not braces or brackets:</p>
+
+<pre><code class="language-yaml"># Key-value pairs use colons
+name: John Doe
+age: 30
+city: New York
+
+# Lists use hyphens
+hobbies:
+  - reading
+  - coding
+  - hiking</code></pre>
+
+<h4>2.1.2 Data Types</h4>
+
+<h4>Strings</h4>
+<p>Plain strings (simple, no special characters):</p>
+<pre><code class="language-yaml">name: John</code></pre>
+<p>Quoted strings (for special characters or spaces):</p>
+<pre><code class="language-yaml">address: "123 Main St, Apt 4B"
+regex: "^[a-z]+$"</code></pre>
+
+<h4>Numbers</h4>
+<p>Integers:</p>
+<pre><code class="language-yaml">count: 42</code></pre>
+<p>Floats:</p>
+<pre><code class="language-yaml">price: 19.99</code></pre>
+
+<h4>Booleans</h4>
+<p><code>true</code> or <code>false</code> (case-insensitive):</p>
+<pre><code class="language-yaml">active: true
+enabled: FALSE</code></pre>
+
+<div class="callout callout-warning">
+  <strong>YAML 1.1 gotcha:</strong> In YAML 1.1 (used by PyYAML, libyaml), <code>yes</code>, <code>no</code>, <code>on</code>, and <code>off</code> are also treated as booleans. This famously causes the <strong>"Norway problem"</strong> where <code>no: NO</code> is parsed as <code>false</code>. YAML 1.2 removed this ambiguity — only <code>true</code>/<code>false</code> are booleans. Use <code>"yes"</code> or <code>"no"</code> quoted strings if you need literal values.
+</div>
+
+<h4>Null Values</h4>
+<p><code>null</code>, <code>~</code>, or empty value:</p>
+<pre><code class="language-yaml">optional_field: null
+another: ~</code></pre>
+
+<h4>2.1.3 Collections</h4>
+
+<h4>Mappings (Dictionaries/Objects)</h4>
+<p>Key-value pairs:</p>
+<pre><code class="language-yaml">user:
+  name: Alice
+  email: alice@example.com
+  age: 28
+
+# Nested mappings
+address:
+  city: London
+  country: UK
+  zip: SW1A 1AA</code></pre>
+
+<h4>Sequences (Lists/Arrays)</h4>
+<p>Ordered lists using hyphens:</p>
+<pre><code class="language-yaml">fruits:
+  - apple
+  - banana
+  - cherry
+
+# Nested sequences
+matrix:
+  - [1, 2, 3]
+  - [4, 5, 6]
+  - [7, 8, 9]</code></pre>
+
+<h4>Mixed Collections</h4>
+<pre><code class="language-yaml">person:
+  name: Bob
+  scores:
+    - math: 95
+    - science: 87
+    - history: 82</code></pre>
+
+<h4>Flow Style (Inline Syntax)</h4>
+<p>YAML also supports flow style with JSON-like brackets for more compact notation:</p>
+<pre><code class="language-yaml"># Flow sequence (inline list)
+fruits: [apple, banana, cherry]
+
+# Flow mapping (inline key-value)
+address: {city: London, country: UK}
+
+# Nested flow style
+matrix: [[1, 2], [3, 4]]
+profile: {name: Alice, scores: {math: 95, science: 87}}</code></pre>
+<p>Flow style is useful for simple, short collections where block indentation would be overly verbose.</p>
+
+<h4>2.1.4 Comments</h4>
+<p>Comments start with <code>#</code> and extend to the end of the line:</p>
+<pre><code class="language-yaml"># This is a comment
+database:
+  host: localhost  # inline comment
+  port: 5432
+  # Another comment</code></pre>
+<p><strong>Important</strong>: Comments cannot appear inside quotes.</p>
+
+<h4>2.1.5 Multi-line Strings (Block Scalars)</h4>
+<p>YAML provides two block scalar styles for long strings, indicated by a <code>|</code> (literal) or <code>&gt;</code> (folded) after the key's colon.</p>
+
+<h4>Literal Block Scalar (<code>|</code>)</h4>
+<p>Newlines are preserved exactly:</p>
+<pre><code class="language-yaml">description: |
+  This is line one.
+  This is line two.
+  This is line three.</code></pre>
+<p>Parsed as: <code>"This is line one.\nThis is line two.\nThis is line three.\n"</code></p>
+
+<h4>Folded Block Scalar (<code>&gt;</code>)</h4>
+<p>Newlines are converted to spaces (folded):</p>
+<pre><code class="language-yaml">description: >
+  This is a long
+  line that will be
+  folded into one.</code></pre>
+<p>Parsed as: <code>"This is a long line that will be folded into one.\n"</code></p>
+
+<h4>Chomping Indicators</h4>
+<p>Control trailing newline behavior:</p>
+<table>
+  <thead>
+    <tr><th>Indicator</th><th>Behavior</th><th>Example</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>(none)</td><td><strong>Clip</strong> — keep final newline</td><td><code>|</code></td></tr>
+    <tr><td><code>+</code></td><td><strong>Keep</strong> — keep all newlines after content</td><td><code>|+</code></td></tr>
+    <tr><td><code>-</code></td><td><strong>Strip</strong> — remove final newline</td><td><code>|-</code></td></tr>
+  </tbody>
+</table>
+<pre><code class="language-yaml"># Strip (no trailing newline)
+code: |-
+  if (true) {
+    return 1;
+  }
+
+# Keep (all trailing newlines preserved)
+poem: |+
+  Roses are red,
+  Violets are blue.
+
+  YAML is neat.</code></pre>
+<p>See the interactive guide at <a href="https://yaml-multiline.info/">yaml-multiline.info</a> for more examples.</p>
+
+<h4>2.1.6 Anchors, Aliases, and Tags</h4>
+
+<h4>Anchors and Aliases</h4>
+<p>Reuse complex structures:</p>
+<pre><code class="language-yaml"># Define an anchor
+defaults: &amp;defaults
+  timeout: 30
+  retries: 3
+
+# Use the alias
+service1:
+  &lt;&lt;: *defaults
+  name: Service A
+
+service2:
+  &lt;&lt;: *defaults
+  name: Service B</code></pre>
+
+<h4>Quoting Rules</h4>
+<ul>
+  <li>Single quotes <code>'...'</code>: No escape processing</li>
+  <li>Double quotes <code>"..."</code>: Escape processing enabled</li>
+  <li>Unquoted: Simple words only</li>
+</ul>
+<pre><code class="language-yaml"># Single quotes - literal
+path: '/home/user/file.txt'
+
+# Double quotes - escape special chars
+regex: ".*"</code></pre>
+</section>
+
+<hr>
+
+<section id="what-yaml-works-with">
+<h2>3. What YAML Works With</h2>
+
+<h3>3.1 Configuration Management Tools</h3>
+
+<h4>Docker &amp; Containerization</h4>
+<pre><code class="language-yaml"># docker-compose.yml
+version: '3.8'
+services:
+  web:
+    image: nginx:latest
+    ports:
+      - "80:80"
+    volumes:
+      - ./html:/usr/share/nginx/html
+    environment:
+      - DATABASE_URL=postgres://db:5432/app</code></pre>
+
+<h4>Kubernetes</h4>
+<pre><code class="language-yaml"># deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-app
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: my-app
+  template:
+    metadata:
+      labels:
+        app: my-app
+    spec:
+      containers:
+        - name: app
+          image: myapp:v1.0
+          ports:
+            - containerPort: 8080</code></pre>
+
+<h4>CI/CD (GitHub Actions, GitLab CI)</h4>
+<pre><code class="language-yaml"># .github/workflows/ci.yml
+name: CI Pipeline
+on:
+  push:
+    branches: [main]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - run: npm test</code></pre>
+
+<h4>Ansible</h4>
+<pre><code class="language-yaml"># playbook.yml
+- name: Deploy web application
+  hosts: webservers
+  become: yes
+  vars:
+    app_port: 8080
+    app_env: production
+  tasks:
+    - name: Install nginx
+      apt:
+        name: nginx
+        state: present
+    - name: Copy site config
+      template:
+        src: nginx.conf.j2
+        dest: /etc/nginx/sites-available/myapp
+    - name: Ensure nginx is running
+      service:
+        name: nginx
+        state: started</code></pre>
+
+<h3>3.2 Programming Languages</h3>
+
+<h4>Python</h4>
+<pre><code class="language-python">import yaml
+
+# Load YAML file
+with open('config.yaml') as f:
+    config = yaml.safe_load(f)
+
+# Access data
+print(config['database']['host'])
+
+# Write YAML
+with open('output.yaml', 'w') as f:
+    yaml.dump(data, f)</code></pre>
+
+<div class="callout callout-danger">
+  <strong>Always use <code>safe_load()</code></strong> in production. The <code>yaml.load()</code> function can execute arbitrary Python code. PyYAML also supports <code>yaml.safe_load()</code> and <code>yaml.safe_dump()</code> for secure parsing. Rule of thumb: never use bare <code>yaml.load()</code> without a <code>Loader=</code> argument.
+</div>
+
+<h4>Java</h4>
+<p>SnakeYAML and SnakeYAML Engine are the most popular YAML libraries for Java. Libraries for 40+ languages are listed at <a href="https://yaml.org/libraries/">yaml.org/libraries/</a>.</p>
+
+<h4>Node.js</h4>
+<pre><code class="language-javascript">const yaml = require('js-yaml');
+
+// Load
+const data = yaml.load(fs.readFileSync('config.yaml', 'utf8'));
+
+// Dump
+const yamlString = yaml.dump(data);</code></pre>
+
+<h4>Go</h4>
+<pre><code class="language-go">import "gopkg.in/yaml.v3"
+
+var config Config
+err := yaml.Unmarshal(yamlData, &amp;config)</code></pre>
+
+<h3>3.3 Tools and Utilities</h3>
+
+<h4>YAML Validators</h4>
+<ul>
+  <li><strong>yamllint</strong>: Linting for YAML files
+    <pre><code class="language-bash">yamllint config.yaml</code></pre>
+  </li>
+  <li><strong>JSON Schema validation</strong>: YAML can be validated against JSON Schema using tools like <a href="https://github.com/Grokzen/pykwalify">pykwalify</a> or <a href="https://www.rubydoc.info/gems/kwalify/">kwalify</a></li>
+  <li><strong>yq</strong>: Query and transform YAML (like jq for YAML)
+    <pre><code class="language-bash">yq '.database.host' config.yaml
+yq '.database.port = 5433' config.yaml</code></pre>
+  </li>
+</ul>
+
+<h4>Formatters</h4>
+<ul>
+  <li><strong>prettier</strong>: With YAML plugin
+    <pre><code class="language-bash">prettier --plugin=@prettier/plugin-yaml config.yaml</code></pre>
+  </li>
+  <li><strong>yamlfixer</strong>: Automates fixing yamllint-reported issues
+    <pre><code class="language-bash">yamlfixer config.yaml</code></pre>
+  </li>
+  <li><strong>yamltidy</strong>: Tidy and reformat YAML files
+    <pre><code class="language-bash">yamltidy config.yaml --write</code></pre>
+  </li>
+</ul>
+
+<h4>Online Tools &amp; Resources</h4>
+<table>
+  <thead>
+    <tr><th>Tool</th><th>URL</th><th>Purpose</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>YAML Playground</td><td><a href="https://play.yaml.com/">play.yaml.com</a></td><td>Try YAML interactively, compare parser outputs</td></tr>
+    <tr><td>yaml-multiline.info</td><td><a href="https://yaml-multiline.info/">yaml-multiline.info</a></td><td>Interactive guide to multi-line strings</td></tr>
+    <tr><td>yaml.info</td><td><a href="https://yaml.info/">yaml.info</a></td><td>Documentation, tutorial, library reference</td></tr>
+    <tr><td>yamldiff.com</td><td><a href="https://yamldiff.com/">yamldiff.com</a></td><td>Compare two YAML documents semantically</td></tr>
+  </tbody>
+</table>
+
+<h4>Editors</h4>
+<ul>
+  <li><strong>VS Code</strong>: Native YAML IntelliSense</li>
+  <li><strong>Sublime Text</strong>: YAML package</li>
+  <li><strong>Vim/Neovim</strong>: YAML plugins</li>
+</ul>
+
+<h3>3.4 JSON and XML</h3>
+
+<h4>YAML to JSON Conversion</h4>
+<pre><code class="language-yaml"># YAML
+name: John
+age: 30
+hobbies:
+  - reading
+  - coding</code></pre>
+
+<pre><code class="language-json">{
+  "name": "John",
+  "age": 30,
+  "hobbies": ["reading", "coding"]
+}</code></pre>
+
+<p><strong>Tools for conversion:</strong></p>
+<pre><code class="language-bash"># Using yq
+yq '.' config.yaml > output.json
+
+# Using Python
+import yaml
+import json
+with open('config.yaml') as f:
+    data = yaml.safe_load(f)
+with open('config.json', 'w') as f:
+    json.dump(data, f)</code></pre>
+
+<h4>YAML vs JSON Comparison</h4>
+<table>
+  <thead>
+    <tr><th>Feature</th><th>YAML</th><th>JSON</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Syntax</td><td>Indentation</td><td>Braces/Brackets</td></tr>
+    <tr><td>Readability</td><td>High</td><td>Medium</td></tr>
+    <tr><td>Comments</td><td><span class="alert alert-green">✅</span> Supported</td><td><span class="alert alert-red">❌</span> Not supported</td></tr>
+    <tr><td>Anchors</td><td><span class="alert alert-green">✅</span> Yes</td><td><span class="alert alert-red">❌</span> No</td></tr>
+    <tr><td>Nested complexity</td><td>Easy</td><td>Verbose</td></tr>
+    <tr><td>Data types</td><td>Rich</td><td>Limited</td></tr>
+  </tbody>
+</table>
+
+<h3>3.5 Other Formats</h3>
+
+<h4>TOML (Tom's Obvious, Minimal Language)</h4>
+<pre><code class="language-toml"># Similar to YAML but different syntax
+[database]
+host = "localhost"
+port = 5432
+
+[server]
+name = "myapp"</code></pre>
+</section>
+
+<hr>
+
+<section id="best-practices">
+<h2>4. Best Practices</h2>
+
+<h3>Do's</h3>
+
+<p><span class="alert alert-green">✅</span> <strong>Use consistent indentation</strong> (2 spaces is standard)</p>
+<pre><code class="language-yaml">database:
+  host: localhost
+  port: 5432</code></pre>
+
+<p><span class="alert alert-green">✅</span> <strong>Use comments for complex logic</strong></p>
+<pre><code class="language-yaml"># Production database configuration
+production:
+  database:
+    host: ${DB_HOST}  # Environment variable
+    port: 5432</code></pre>
+
+<p><span class="alert alert-green">✅</span> <strong>Quote strings with special characters</strong></p>
+<pre><code class="language-yaml">path: "/home/user/file.txt"
+regex: "^[a-z]+$"</code></pre>
+
+<h3>Don'ts</h3>
+
+<p><span class="alert alert-red">❌</span> <strong>Don't use tabs</strong> (use 2 spaces)</p>
+<p><span class="alert alert-red">❌</span> <strong>Don't mix indentation styles</strong></p>
+<p><span class="alert alert-red">❌</span> <strong>Don't assume unquoted values keep their format</strong> (YAML auto-detects types)</p>
+<pre><code class="language-yaml"># ❌ These values may not be what you expect
+zip: 02134         # becomes integer 2134, leading zero dropped
+version: 1.0       # becomes float 1.0, not string "1.0"
+value: 0o10        # becomes integer 8 (octal), not string "0o10"</code></pre>
+
+<p><span class="alert alert-red">❌</span> <strong>Don't nest too deeply</strong> (max 3-4 levels)</p>
+<pre><code class="language-yaml"># ❌ Too deep
+level1:
+  level2:
+    level3:
+      level4:
+        value: data</code></pre>
+</section>
+
+<hr>
+
+<section id="further-reading">
+<h2>5. Further Reading &amp; References</h2>
+
+<table>
+  <thead>
+    <tr><th>Resource</th><th>URL</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>YAML Specification 1.2.2</td><td><a href="https://yaml.org/spec/1.2.2/">yaml.org/spec/1.2.2/</a></td><td>The official language spec</td></tr>
+    <tr><td>YAML Official Site</td><td><a href="https://yaml.org/">yaml.org</a></td><td>Spec, libraries, tools, and news</td></tr>
+    <tr><td>About YAML</td><td><a href="https://yaml.org/about/">yaml.org/about/</a></td><td>History, goals, and key features</td></tr>
+    <tr><td>YAML Libraries</td><td><a href="https://yaml.org/libraries/">yaml.org/libraries/</a></td><td>Libraries for 40+ languages</td></tr>
+    <tr><td>YAML Tools</td><td><a href="https://yaml.org/tools/">yaml.org/tools/</a></td><td>Linters, validators, parsers, CLI tools</td></tr>
+    <tr><td>YAML Learn</td><td><a href="https://yaml.info/learn/">yaml.info/learn/</a></td><td>Tutorial and in-depth reference</td></tr>
+    <tr><td>YAML Playground</td><td><a href="https://play.yaml.com/">play.yaml.com</a></td><td>Interactive YAML testing</td></tr>
+    <tr><td>YAML Multiline</td><td><a href="https://yaml-multiline.info/">yaml-multiline.info</a></td><td>Guide to block scalar strings</td></tr>
+    <tr><td>YAML Spec on GitHub</td><td><a href="https://github.com/yaml/yaml-spec">github.com/yaml/yaml-spec</a></td><td>Source repository</td></tr>
+    <tr><td>YAML Test Suite</td><td><a href="https://github.com/yaml/yaml-test-suite">github.com/yaml/yaml-test-suite</a></td><td>Compliance test suite</td></tr>
+  </tbody>
+</table>
+</section>
+
+</main>
+
+<script>
+// === Theme Toggle ===
+(function() {
+  const saved = localStorage.getItem('yaml-tutorial-theme');
+  if (saved === 'light') {
+    document.body.classList.add('light-theme');
+    document.getElementById('theme-toggle').textContent = 'Dark';
+  }
+})();
+
+function toggleTheme() {
+  const body = document.body;
+  const btn = document.getElementById('theme-toggle');
+  body.classList.toggle('light-theme');
+  const isLight = body.classList.contains('light-theme');
+  btn.textContent = isLight ? 'Dark' : 'Light';
+  localStorage.setItem('yaml-tutorial-theme', isLight ? 'light' : 'dark');
+}
+
+// === Mobile Menu Toggle ===
+function toggleMenu() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+document.addEventListener('click', function(e) {
+  const sidebar = document.getElementById('sidebar');
+  const menuBtn = document.getElementById('menu-toggle');
+  if (window.innerWidth <= 768 && sidebar.classList.contains('open') &&
+      !sidebar.contains(e.target) && !menuBtn.contains(e.target)) {
+    sidebar.classList.remove('open');
+  }
+});
+
+// === Table of Contents ===
+function buildTOC() {
+  const toc = document.getElementById('toc-list');
+  const sections = document.querySelectorAll('#content h2, #content h3, #content h4');
+  const stack = [toc];
+  const sectionCounters = [0, 0, 0];
+
+  sections.forEach(function(heading) {
+    if (!heading.id) {
+      heading.id = heading.textContent.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    }
+
+    const level = heading.tagName === 'H2' ? 0 : heading.tagName === 'H3' ? 1 : 2;
+    sectionCounters[level]++;
+    for (let i = level + 1; i < 3; i++) sectionCounters[i] = 0;
+
+    const number = sectionCounters.slice(0, level + 1).join('.');
+    heading.textContent = number + '. ' + heading.textContent.replace(/^\d+\.\s*/, '');
+
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = '#' + heading.id;
+    a.innerHTML = '<span class="toc-number">' + number + '</span> ' + heading.textContent.replace(/^[\d.]+\.\s*/, '');
+    li.appendChild(a);
+
+    const levelClass = 'toc-h' + (level + 2);
+    li.className = levelClass;
+
+    const parentList = stack[level];
+    if (parentList) {
+      parentList.appendChild(li);
+    }
+
+    if (level === 0) {
+      const sub = document.createElement('ul');
+      li.appendChild(sub);
+      stack[1] = sub;
+    } else if (level === 1) {
+      const sub = document.createElement('ul');
+      li.appendChild(sub);
+      stack[2] = sub;
+    }
+
+    stack[0] = toc;
+  });
+}
+buildTOC();
+
+// === Active TOC tracking ===
+(function() {
+  const tocLinks = document.querySelectorAll('#sidebar a');
+  const sections = [];
+  tocLinks.forEach(function(link) {
+    const id = link.getAttribute('href').slice(1);
+    const el = document.getElementById(id);
+    if (el) sections.push({ el: el, link: link });
+  });
+
+  function updateActive() {
+    const scrollY = window.scrollY + 120;
+    let active = null;
+    for (let i = sections.length - 1; i >= 0; i--) {
+      if (sections[i].el.offsetTop <= scrollY) {
+        active = sections[i];
+        break;
+      }
+    }
+    tocLinks.forEach(function(l) { l.classList.remove('active'); });
+    if (active) active.link.classList.add('active');
+  }
+
+  window.addEventListener('scroll', updateActive);
+  updateActive();
+})();
+
+// === Syntax Highlighting ===
+function highlightYAML(code) {
+  const lines = code.split('\n');
+  return lines.map(function(line) {
+    // Comments
+    let comment = '';
+    let body = line;
+    const ci = line.indexOf(' #');
+    if (ci !== -1) {
+      body = line.slice(0, ci);
+      comment = line.slice(ci);
+    }
+
+    // Highlight body
+    let hlBody = escapeHtml(body);
+
+    // Block scalar indicators
+    hlBody = hlBody.replace(/^(\s*)([|>][+-]?\s*)$/gm, '$1<span class="hl-indicator">$2</span>');
+
+    // Anchors & aliases
+    hlBody = hlBody.replace(/(&amp;[\w.-]+)/g, '<span class="hl-anchor">$1</span>');
+    hlBody = hlBody.replace(/(\*[\w.-]+)/g, '<span class="hl-alias">$1</span>');
+    hlBody = hlBody.replace(/(&lt;&lt;:)/g, '<span class="hl-keyword">$1</span>');
+
+    // Key-value pairs: key: value
+    hlBody = hlBody.replace(/^(\s*)([\w.-]+)(\s*:\s*)(.*)$/m, function(match, indent, key, colon, value) {
+      const hlKey = '<span class="hl-key">' + key + '</span>' + '<span class="hl-punctuation">:</span>';
+      const hlVal = highlightValue(value.trim());
+      const spacing = value.slice(0, value.length - value.trimStart().length);
+      return indent + hlKey + spacing + hlVal;
+    });
+
+    // List items
+    hlBody = hlBody.replace(/^(\s*)(-\s+)(.*)$/m, function(match, indent, dash, value) {
+      return indent + '<span class="hl-indicator">' + escapeHtml(dash) + '</span>' + highlightValue(value.trim());
+    });
+
+    // Flow style brackets
+    hlBody = hlBody.replace(/(\{|\}|\[|\])/g, '<span class="hl-punctuation">$1</span>');
+
+    // Highlight comment
+    if (comment) {
+      hlBody += '<span class="hl-comment">' + escapeHtml(comment) + '</span>';
+    }
+
+    return hlBody;
+  }).join('\n');
+}
+
+function highlightValue(val) {
+  if (!val) return '';
+  // Null
+  if (/^(null|~)$/i.test(val)) return '<span class="hl-null">' + val + '</span>';
+  // Boolean
+  if (/^(true|false|yes|no|on|off)$/i.test(val)) return '<span class="hl-bool">' + val + '</span>';
+  // Number (int or float)
+  if (/^-?\d+(\.\d+)?$/.test(val)) return '<span class="hl-num">' + val + '</span>';
+  // String (quoted)
+  if (/^["']/.test(val)) return '<span class="hl-str">' + val + '</span>';
+  // String (unquoted)
+  return '<span class="hl-str">' + val + '</span>';
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function highlightPython(code) {
+  const lines = code.split('\n');
+  return lines.map(function(line) {
+    let hl = escapeHtml(line);
+    hl = hl.replace(/\b(import|from|def|class|with|open|as|for|in|if|else|elif|return|print|try|except|raise|while|break|continue|and|or|not|is|None|True|False)\b/g, '<span class="hl-keyword">$1</span>');
+    hl = hl.replace(/\b(yaml|json)\b/g, '<span class="hl-builtin">$1</span>');
+    hl = hl.replace(/(['"])(?:(?!\1|\\).|\\.)*\1/g, '<span class="hl-string">$&</span>');
+    hl = hl.replace(/#.*$/g, '<span class="hl-comment">$&</span>');
+    return hl;
+  }).join('\n');
+}
+
+function highlightJS(code) {
+  const lines = code.split('\n');
+  return lines.map(function(line) {
+    let hl = escapeHtml(line);
+    hl = hl.replace(/\b(const|let|var|function|return|if|else|for|while|import|require|from|async|await|new|try|catch|throw|true|false|null|undefined)\b/g, '<span class="hl-keyword">$1</span>');
+    hl = hl.replace(/(['"`])(?:(?!\1|\\).|\\.)*\1/g, '<span class="hl-string">$&</span>');
+    hl = hl.replace(/\/\/.*$/g, '<span class="hl-comment">$&</span>');
+    return hl;
+  }).join('\n');
+}
+
+function highlightGo(code) {
+  const lines = code.split('\n');
+  return lines.map(function(line) {
+    let hl = escapeHtml(line);
+    hl = hl.replace(/\b(import|package|func|var|type|struct|interface|map|string|int|bool|error|nil|true|false|if|else|for|range|return|err)\b/g, '<span class="hl-keyword">$1</span>');
+    hl = hl.replace(/(['"`])(?:(?!\1|\\).|\\.)*\1/g, '<span class="hl-string">$&</span>');
+    hl = hl.replace(/\/\/.*$/g, '<span class="hl-comment">$&</span>');
+    return hl;
+  }).join('\n');
+}
+
+function highlightJSON(code) {
+  const lines = code.split('\n');
+  return lines.map(function(line) {
+    let hl = escapeHtml(line);
+    hl = hl.replace(/"([^"]+)":/g, '<span class="hl-key">"$1"</span><span class="hl-punctuation">:</span>');
+    hl = hl.replace(/:\s*"(.*?)"/g, ': <span class="hl-string">"$1"</span>');
+    hl = hl.replace(/:\s*(\d+(\.\d+)?)/g, ': <span class="hl-number">$1</span>');
+    hl = hl.replace(/:\s*(true|false|null)/g, ': <span class="hl-bool">$1</span>');
+    hl = hl.replace(/(\{|\}|\[|\])/g, '<span class="hl-punctuation">$1</span>');
+    return hl;
+  }).join('\n');
+}
+
+function highlightTOML(code) {
+  const lines = code.split('\n');
+  return lines.map(function(line) {
+    let hl = escapeHtml(line);
+    hl = hl.replace(/^(\[[^\]]+\])/gm, '<span class="hl-key">$1</span>');
+    hl = hl.replace(/^(\s*)([\w.-]+)(\s*=\s*)(.*)$/m, function(match, indent, key, eq, val) {
+      const v = val.trim();
+      let hlVal;
+      if (/^["']/.test(v)) hlVal = '<span class="hl-string">' + v + '</span>';
+      else if (/^\d+(\.\d+)?$/.test(v)) hlVal = '<span class="hl-number">' + v + '</span>';
+      else if (/^(true|false)$/i.test(v)) hlVal = '<span class="hl-bool">' + v + '</span>';
+      else hlVal = escapeHtml(v);
+      return indent + '<span class="hl-key">' + escapeHtml(key) + '</span> <span class="hl-punctuation">=</span> ' + hlVal;
+    });
+    hl = hl.replace(/#.*$/g, '<span class="hl-comment">$&</span>');
+    return hl;
+  }).join('\n');
+}
+
+function highlightBash(code) {
+  const lines = code.split('\n');
+  return lines.map(function(line) {
+    let hl = escapeHtml(line);
+    hl = hl.replace(/#.*$/g, '<span class="hl-comment">$&</span>');
+    hl = hl.replace(/\$[a-zA-Z_][\w]*/g, '<span class="hl-variable">$&</span>');
+    hl = hl.replace(/`[^`]*`/g, '<span class="hl-string">$&</span>');
+    return hl;
+  }).join('\n');
+}
+
+function applyHighlighting() {
+  document.querySelectorAll('pre code[class*="language-"]').forEach(function(block) {
+    const lang = block.className.match(/language-(\w+)/);
+    if (!lang) return;
+    const code = block.textContent;
+    let highlighted;
+    switch (lang[1]) {
+      case 'yaml': highlighted = highlightYAML(code); break;
+      case 'python': highlighted = highlightPython(code); break;
+      case 'javascript': highlighted = highlightJS(code); break;
+      case 'go': highlighted = highlightGo(code); break;
+      case 'json': highlighted = highlightJSON(code); break;
+      case 'toml': highlighted = highlightTOML(code); break;
+      case 'bash': highlighted = highlightBash(code); break;
+      default: highlighted = escapeHtml(code);
+    }
+    block.innerHTML = highlighted;
+  });
+}
+applyHighlighting();
+
+// === Copy Buttons ===
+document.querySelectorAll('pre').forEach(function(pre) {
+  const btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Copy';
+  btn.addEventListener('click', function() {
+    const code = pre.querySelector('code');
+    if (!code) return;
+    navigator.clipboard.writeText(code.textContent).then(function() {
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 2000);
+    });
+  });
+  pre.appendChild(btn);
+});
+</script>
+</body>
+</html>
