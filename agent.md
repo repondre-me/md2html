@@ -4,7 +4,7 @@
 
 - `<topic>-tutorial` — Markdown source files
 - `<topic>-html` — generated HTML output files
-- Before creating any files, verify the current branch matches the task. Create the appropriate branch from `test` (or `master`) first.
+- Before creating any files, verify the current branch matches the task. Create the appropriate branch from `test` (or `main`) first.
 
 ## Markdown Conventions
 
