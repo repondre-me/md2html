@@ -11,13 +11,14 @@ The generated HTML is a single file with no external dependencies. It includes a
 
 ## Example Documents
 
-Each example consists of a Markdown source file (input) and its generated HTML output:
+Each example consists of a Markdown source file in `input/` and its generated HTML output in `output/`:
 
 | Topic | Input | Output |
 |-------|-------|--------|
-| YAML Tutorial | `yaml_tutorial.md` | `yaml_tutorial.html` |
-| GTFS Schedule | `gtfs_schedule.md` | `gtfs_schedule.html` |
-| GTFS Realtime | `gtfs_realtime.md` | `gtfs_realtime.html` |
+| EDI and GS1 | `input/edi-gs1.md` | `output/edi-gs1.html` |
+| YAML Tutorial | `input/yaml_tutorial.md` | `output/yaml_tutorial.html` |
+| GTFS Schedule | `input/gtfs_schedule.md` | `output/gtfs_schedule.html` |
+| GTFS Realtime | `input/gtfs_realtime.md` | `output/gtfs_realtime.html` |
 
 ## License
 

@@ -16,4 +16,4 @@ __pycache__/
 .venv/
 
 # Generated HTML output
-*.html
+output/*.html
