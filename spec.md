@@ -44,7 +44,7 @@ The tool accepts a subset of CommonMark with select GFM extensions.
 
 ATX headings (`#` through `######`) are supported. Setext headings are **not** supported.
 
-The first `# heading` is treated as the **document title** and used for the HTML `<title>` and header bar. Any subsequent `# heading` is treated as `##` (h2) for numbering and TOC purposes. All subsequent headings (`##`, `###`, `####`) generate TOC entries and receive automatic section numbering.
+The first `# heading` is treated as the **document title** and used for the HTML `<title>` and header bar. It is rendered in the header bar's `<h1>` and is **not** duplicated in the main content area. Any subsequent `# heading` is treated as `##` (h2) for numbering and TOC purposes. All subsequent headings (`##`, `###`, `####`) generate TOC entries and receive automatic section numbering.
 
 #### 2.1.2 Fenced Code Blocks
 
@@ -217,7 +217,9 @@ A three-level counter `[h2, h3, h4]` is maintained. As each heading is encounter
 2. Reset all deeper counters to 0.
 3. Store the computed number (e.g., `2.1.3`) on the heading node.
 
-The rendered heading text may be pre-numbered in the HTML source (e.g. `<h2>1. Getting Started</h2>`). The client-side `buildTOC()` function strips existing number prefixes and re-numbers all headings to ensure the displayed numbers always match the TOC, regardless of whether the source was pre-numbered or not.
+If the heading's raw text (from the Markdown source) already begins with a number pattern (e.g. `## 1. Getting Started`), that prefix is stripped before the computed number is prepended during Stage 3. This prevents double-numbering from manually numbered source headings.
+
+The computed number is rendered into the heading text during Stage 3 (§4.6). The client-side `buildTOC()` function does not manipulate heading numbers; it reads the already-correct numbers from the rendered DOM.
 
 **3.3.2 TOC Construction**
 
@@ -254,7 +256,7 @@ The renderer walks the annotated AST depth-first and produces two HTML strings:
 1. **`bodyHtml`** — the main content area (sections, code blocks, tables, etc.)
 2. **`tocHtml`** — the sidebar navigation tree (nested `<ul>`/`<li>` elements)
 
-Each `h2` section and its descendants must be wrapped in a `<section>` element with an `id` attribute matching the heading's auto-generated or explicit ID. Nested `h3`/`h4` sections within an `h2` section are not wrapped in their own `<section>` elements — the `h2` `<section>` serves as the scroll-spy anchor boundary.
+Each `h2` section and its descendants must be wrapped in a `<section>` element with an `id` attribute matching the heading's auto-generated or explicit ID. The `<h2>` heading inside the section should also carry the same `id` (matching the section's `id`), ensuring browser fragment links target the heading directly. Nested `h3`/`h4` headings within an `h2` section are not wrapped in their own `<section>` elements — the `h2` `<section>` serves as the scroll-spy anchor boundary.
 
 **3.4.1 Syntax Highlighting**
 
@@ -359,7 +361,7 @@ The TOC is built from `h2`–`h4` heading nodes during Stage 2. It is rendered a
 ```html
 <ul id="toc-list">
   <li class="toc-h2">
-    <a href="#what-is-yaml">
+      <a href="#getting-started">
       <span class="toc-number">1</span> What Is YAML
     </a>
     <ul>
@@ -385,7 +387,7 @@ JavaScript monitors the `scroll` event and determines which heading is currently
 }
 ```
 
-The active link is computed by iterating sections in reverse order and selecting the last one whose `offsetTop` ≤ `scrollY + 120`.
+The active link is computed by iterating all `<section>` elements in reverse document order and selecting the first one whose `offsetTop` ≤ `scrollY + 120`.
 
 ### 4.3 Syntax Highlighting
 
@@ -497,6 +499,20 @@ The generated HTML contains everything:
 - **Fonts:** Uses system font stacks (`-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` for UI, `"SF Mono", "Fira Code", Consolas, monospace` for code). No font files are embedded.
 - **Icons:** Unicode characters only (☰ for menu, no icon fonts or SVGs unless provided in custom CSS).
 
+### 4.10 Accessibility
+
+The generated HTML should include the following accessibility attributes:
+
+| Element | Attribute | Value |
+|---------|-----------|-------|
+| `<nav id="sidebar">` | `aria-label` | `"Table of Contents"` |
+| `<button id="menu-toggle">` | `aria-label` | `"Toggle navigation"` |
+| `<button id="theme-toggle">` | `aria-label` | `"Toggle dark/light theme"` |
+| `<th>` (table headers) | `scope` | `"col"` (column headers) or `"row"` (row headers) |
+| `<img>` | `alt` | Preserved verbatim from Markdown source; empty `alt=""` if no alt text |
+
+The theme toggle button toggles between "Light" and "Dark" text labels. The aria-label remains constant as it describes the button's function, not its current state.
+
 ---
 
 ## 5. Configuration
@@ -575,8 +591,8 @@ Lines are processed in order:
 ### 6.5 JSON Highlighter (`highlightJSON`)
 
 - Keys: `"key":` pattern → key gets `hl-key`, colon gets `hl-punctuation`
-- String values: `: "value"` → value gets `hl-string`
-- Number values: `: 42` → value gets `hl-number`
+- String values: `: "value"` → value gets `hl-str`
+- Number values: `: 42` → value gets `hl-num`
 - Boolean/null: `: true`, `: false`, `: null` → `hl-bool`
 - Brackets/braces: `{}` `[]` → `hl-punctuation`
 
@@ -714,8 +730,8 @@ Annotated skeleton of the generated HTML:
   <header id="header">
     <h1>Document Title</h1>
     <div id="header-actions">
-      <button id="theme-toggle" onclick="toggleTheme()">Light</button>
-      <button id="menu-toggle" onclick="toggleMenu()" aria-label="Toggle navigation">☰</button>
+      <button id="theme-toggle" aria-label="Toggle dark/light theme">Light</button>
+      <button id="menu-toggle" aria-label="Toggle navigation">☰</button>
     </div>
   </header>
 
@@ -735,9 +751,11 @@ Annotated skeleton of the generated HTML:
   <script>
     // Theme toggle
     (function() { /* restore saved theme */ })();
+    document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
     function toggleTheme() { /* toggle + persist */ }
 
     // Mobile menu toggle
+    document.getElementById('menu-toggle').addEventListener('click', toggleMenu);
     function toggleMenu() { /* show/hide sidebar */ }
     document.addEventListener('click', function(e) { /* dismiss sidebar on outside click */ });
 
@@ -857,34 +875,28 @@ server:
   </nav>
   <main id="content">
     <section id="getting-started">
-      <h2>1. Getting Started</h2>
-      <section id="installation">
-        <h3>1.1. Installation</h3>
-        <p>Run the following:</p>
-        <pre><code class="language-bash">npm install my-tool</code></pre>
-      </section>
-      <section id="configuration">
-        <h3>1.2. Configuration</h3>
-        <div class="callout callout-info">
-          <strong>Info</strong> This section covers configuration.
-        </div>
-        <p>Create a <code>config.yaml</code>:</p>
-        <pre><code class="language-yaml"><span class="hl-key">server</span>:
+      <h2 id="getting-started">1. Getting Started</h2>
+      <h3 id="installation">1.1. Installation</h3>
+      <p>Run the following:</p>
+      <pre><code class="language-bash">npm install my-tool</code></pre>
+      <h3 id="configuration">1.2. Configuration</h3>
+      <div class="callout callout-info">
+        <strong>Info</strong> This section covers configuration.
+      </div>
+      <p>Create a <code>config.yaml</code>:</p>
+      <pre><code class="language-yaml"><span class="hl-key">server</span>:
   <span class="hl-key">port</span>: <span class="hl-num">8080</span></code></pre>
-      </section>
     </section>
     <section id="advanced">
-      <h2>2. Advanced</h2>
-      <section id="optimization-tips">
-        <h3>2.1. Optimization Tips</h3>
-        <table>
-          <thead><tr><th>Technique</th><th>Benefit</th></tr></thead>
-          <tbody>
-            <tr><td>Caching</td><td>Faster loads</td></tr>
-            <tr><td>Minification</td><td>Smaller bundles</td></tr>
-          </tbody>
-        </table>
-      </section>
+      <h2 id="advanced">2. Advanced</h2>
+      <h3 id="optimization-tips">2.1. Optimization Tips</h3>
+      <table>
+        <thead><tr><th>Technique</th><th>Benefit</th></tr></thead>
+        <tbody>
+          <tr><td>Caching</td><td>Faster loads</td></tr>
+          <tr><td>Minification</td><td>Smaller bundles</td></tr>
+        </tbody>
+      </table>
     </section>
     <hr>
     <p><em>End of guide.</em></p>
