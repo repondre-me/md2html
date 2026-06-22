@@ -53,7 +53,7 @@ hobbies:
 
 #### 2. Data Types
 
-#### Strings
+##### Strings
 - Plain strings (simple, no special characters):
   ```yaml
   name: John
@@ -65,7 +65,7 @@ hobbies:
   regex: "^[a-z]+$"
   ```
 
-#### Numbers
+##### Numbers
 - Integers:
   ```yaml
   count: 42
@@ -77,7 +77,7 @@ hobbies:
   ```
 
 
-#### Booleans
+##### Booleans
 - `true` or `false` (case-insensitive):
   ```yaml
   active: true
@@ -86,7 +86,7 @@ hobbies:
 
   > **YAML 1.1 gotcha**: In YAML 1.1 (used by PyYAML, libyaml), `yes`, `no`, `on`, and `off` are also treated as booleans. This famously causes the **"Norway problem"** where `no: NO` is parsed as `false`. YAML 1.2 removed this ambiguity — only `true`/`false` are booleans. Use `"yes"` or `"no"` quoted strings if you need literal values.
 
-#### Null Values
+##### Null Values
 - `null`, `~`, or empty value:
   ```yaml
   optional_field: null
@@ -95,7 +95,7 @@ hobbies:
 
 #### 3. Collections
 
-#### Mappings (Dictionaries/Objects)
+##### Mappings (Dictionaries/Objects)
 Key-value pairs:
 ```yaml
 user:
@@ -110,7 +110,7 @@ address:
   zip: SW1A 1AA
 ```
 
-#### Sequences (Lists/Arrays)
+##### Sequences (Lists/Arrays)
 Ordered lists using hyphens:
 ```yaml
 fruits:
@@ -125,7 +125,7 @@ matrix:
   - [7, 8, 9]
 ```
 
-#### Mixed Collections
+##### Mixed Collections
 ```yaml
 person:
   name: Bob
@@ -170,7 +170,7 @@ database:
 
 YAML provides two block scalar styles for long strings, indicated by a `|` (literal) or `>` (folded) after the key's colon.
 
-#### Literal Block Scalar (`|`)
+##### Literal Block Scalar (`|`)
 
 Newlines are preserved exactly:
 
@@ -183,7 +183,7 @@ description: |
 
 Parsed as: `"This is line one.\nThis is line two.\nThis is line three.\n"`
 
-#### Folded Block Scalar (`>`)
+##### Folded Block Scalar (`>`)
 
 Newlines are converted to spaces (folded):
 
@@ -196,7 +196,7 @@ description: >
 
 Parsed as: `"This is a long line that will be folded into one.\n"`
 
-#### Chomping Indicators
+##### Chomping Indicators
 
 Control trailing newline behavior:
 
@@ -225,7 +225,7 @@ See the interactive guide at [yaml-multiline.info](https://yaml-multiline.info/)
 
 #### 6. Anchors, Aliases, and Tags
 
-#### Anchors and Aliases
+##### Anchors and Aliases
 Reuse complex structures:
 ```yaml
 # Define an anchor
@@ -243,7 +243,7 @@ service2:
   name: Service B
 ```
 
-#### Quoting Rules
+##### Quoting Rules
 - Single quotes `'...'`: No escape processing
 - Double quotes `"..."`: Escape processing enabled
 - Unquoted: Simple words only
