@@ -1,0 +1,27 @@
+name: Validate Markdown
+
+on:
+  push:
+    paths:
+      - '*.md'
+      - 'tools/validate_md.py'
+      - 'Makefile'
+  pull_request:
+    paths:
+      - '*.md'
+      - 'tools/validate_md.py'
+      - 'Makefile'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Install dependencies
+        run: |
+          pip install --quiet commonmark markdown-it-py mdit-py-plugins linkify-it-py pyyaml
+      - name: Validate all Markdown files
+        run: make validate-ci

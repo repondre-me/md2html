@@ -1,3 +1,13 @@
+---
+title: "md2html: Markdown to Self-Contained HTML Converter — Specification"
+version: 1.0.0
+date: 2026-06-22
+status: Draft
+theme: dark
+tocDepth: 3
+numberHeadings: true
+---
+
 # md2html: Markdown to Self-Contained HTML Converter — Specification
 
 **Version:** 1.0.0  
@@ -15,7 +25,7 @@
 ### 1.2 Design Goals
 
 | # | Goal | Rationale |
-|---|------|-----------|
+| --- | --- | --- |
 | 1 | **Zero runtime dependencies** | The generated HTML must work when opened directly from disk or served by any static file server. No CDN links, no external CSS or JS. |
 | 2 | **Single-file output** | Everything — HTML structure, CSS styles, and JavaScript — is contained in one `.html` file. Easy to share, email, or archive. |
 | 3 | **Graceful degradation** | If JS is disabled, the document remains readable. The TOC, syntax highlighting, and interactivity enhance the experience but are not required for comprehension. |
@@ -25,76 +35,143 @@
 ### 1.3 Terminology
 
 | Term | Definition |
-|------|------------|
+| --- | --- |
 | **AST** | Abstract Syntax Tree — an intermediate representation of the parsed Markdown document. |
-| **Fenced code block** | A code block delimited by triple backticks ` ``` ` with an optional language identifier. |
+| **Fenced code block** | A code block delimited by triple backticks `` ``` `` with an optional language identifier. |
 | **Callout** | A styled blockquote variant (info, warning, danger) indicated by a keyword marker. |
 | **Scroll-spy** | JavaScript behavior that highlights the current section in the TOC as the user scrolls. |
-| **Token** | A semantically-classified fragment of source code during syntax highlighting (keyword, string, comment, etc.). |
+| **Token** | A semantically classified fragment of source code during syntax highlighting (keyword, string, comment, etc.). |
 
 ---
 
-## 2. Input Specification
+## 2. CommonMark and GFM Compliance
 
-### 2.1 Supported Markdown
+### 2.1 Target Specification
 
-The tool accepts a subset of CommonMark with select GFM extensions.
+This tool targets the latest **CommonMark** specification (<https://spec.commonmark.org/>) with select **GitHub Flavored Markdown** (GFM) extensions (<https://github.github.com/gfm/>).
 
-#### 2.1.1 Headings
+### 2.2 Feature Support Matrix
+
+| Feature | CommonMark | GFM | md2html |
+| --- | --- | --- | --- |
+| ATX headings | ✅ | ✅ | ✅ |
+| Setext headings | ✅ | ✅ | ❌ |
+| Fenced code blocks | ✅ | ✅ | ✅ |
+| Indented code blocks | ✅ | ✅ | ❌ |
+| Pipe tables | ❌ | ✅ | ✅ |
+| Auto-links (angle-bracket URLs) | ❌ | ✅ | ✅ |
+| Auto-links (www) | ❌ | ✅ | ❌ |
+| Task lists (checkboxes) | ❌ | ✅ | ❌ |
+| Strikethrough (`~~`) | ❌ | ✅ | ❌ |
+| Emoji shortcodes (`:smile:`) | ❌ | ✅ | ❌ |
+| Disallowed raw HTML filtering | ❌ | ✅ | ❌ |
+| Footnotes | ❌ | ❌ | ❌ |
+| Subscript / Superscript | ❌ | ❌ | ❌ |
+| Heading ID generation | ❌ | ✅ | ✅ (custom algorithm) |
+| YAML front matter | ❌ | ❌ | ✅ (custom extension) |
+| Callout blocks (`[!INFO]`) | ❌ | ❌ | ✅ (custom extension) |
+| Hard line breaks (trailing spaces / `\`) | ✅ | ✅ | ✅ |
+| Soft line breaks | ✅ | ✅ | ✅ |
+| Backslash escapes | ✅ | ✅ | ✅ |
+| Raw HTML passthrough | ✅ | ✅ | ✅ |
+| Inline code spans | ✅ | ✅ | ✅ |
+| Images | ✅ | ✅ | ✅ |
+| Links | ✅ | ✅ | ✅ |
+
+### 2.3 CommonMark Features
+
+All CommonMark core features are supported with these intentional exceptions:
+
+- **Setext headings** — not supported; use ATX headings (`#` through `######`) instead.
+- **Indented code blocks** — not supported; use fenced code blocks (`` ``` ``) instead.
+
+### 2.4 GFM Extensions
+
+**Supported:**
+
+- **Pipe tables** — with optional column alignment via colons in the separator row.
+- **Auto-links** — angle-bracket URLs (`<https://example.com>`) render as clickable links.
+
+**Unsupported:**
+
+- Task lists (checkboxes)
+- Strikethrough (`~~text~~`)
+- Emoji shortcodes (`:smile:`)
+- `www.` auto-links
+- Disallowed raw HTML filtering
+
+### 2.5 Custom md2html Extensions
+
+These extensions are not part of CommonMark or GFM but are provided by md2html:
+
+| Extension | Syntax | Description |
+| --- | --- | --- |
+| **Callout blocks** | `[!INFO]`, `[!WARNING]`, `[!DANGER]` as first line of blockquote | Styled alert boxes with colored borders. See §5.5. |
+| **YAML front matter** | `---` delimited block at document start | Document metadata (title, theme, options). See §3.2. |
+| **Heading IDs** | `{#custom-id}` suffix on heading text | Explicit fragment identifiers. See §4.3.4. |
+| **Section numbering** | Automatic multi-level counter | Numbers prepended to h2-h4 headings and TOC entries. See §5.6. |
+
+---
+
+## 3. Input Specification
+
+### 3.1 Supported Markdown
+
+#### 3.1.1 Headings
 
 ATX headings (`#` through `######`) are supported. Setext headings are **not** supported.
 
 The first `# heading` is treated as the **document title** and used for the HTML `<title>` and header bar. It is rendered in the header bar's `<h1>` and is **not** duplicated in the main content area. Any subsequent `# heading` is treated as `##` (h2) for numbering and TOC purposes. All subsequent headings (`##`, `###`, `####`) generate TOC entries and receive automatic section numbering.
 
-#### 2.1.2 Fenced Code Blocks
+#### 3.1.2 Fenced Code Blocks
 
 Triple-backtick fenced code blocks with an optional language tag:
 
-````markdown
+```markdown
 ```yaml
 key: value
 ```
-````
+```
 
-Language tags are case-insensitive and mapped to built-in syntax highlighters. Supported languages are listed in §6.
+Language tags are case-insensitive and mapped to built-in syntax highlighters. Supported languages are listed in §7.
 
 The language tag may be omitted for plain-text blocks.
 
-#### 2.1.3 Tables
+#### 3.1.3 Tables
 
 GFM pipe tables with optional alignment:
 
 ```markdown
 | Left | Center | Right |
-|------|:------:|------:|
-| a    |   b    |     c |
+| --- | :---: | ---: |
+| a | b | c |
 ```
 
 Cells may contain inline formatting (bold, italic, code, links). Pipe characters inside cells must be escaped with `\|`.
 
-#### 2.1.4 Blockquotes
+#### 3.1.4 Blockquotes
 
 Standard blockquote syntax using `>`.
 
 Blockquotes whose **first line** begins with one of the following markers render as callout boxes:
 
 | Marker | Callout Type |
-|--------|-------------|
+| --- | --- |
 | `[!INFO]` | Info (blue) |
 | `[!WARNING]` | Warning (yellow) |
 | `[!DANGER]` | Danger (red) |
 
 The marker line is consumed and not rendered in the output.
 
-#### 2.1.5 Lists
+#### 3.1.5 Lists
 
-Unordered lists (`-`, `+`, `*`) and ordered lists (`1.`, `2.`, etc.) are supported. Nested lists are supported with appropriate indentation.
+Unordered lists (`-`, `+`, `*`) and ordered lists (`1.`, `2.`, etc.) are supported. Nested lists are supported with appropriate indentation (2+ spaces per nesting level per CommonMark).
 
-#### 2.1.6 Horizontal Rules
+#### 3.1.6 Horizontal Rules
 
-A line consisting of three or more `-` characters (optionally separated by spaces) on its own line renders as `<hr>`. Must be preceded and followed by a blank line to avoid ambiguity with heading underlines.
+A line consisting of three or more `-` characters (optionally separated by spaces) on its own line renders as `<hr>`. Must be preceded by a blank line to avoid ambiguity with setext heading underlines (per CommonMark spec).
 
-#### 2.1.7 Inline Formatting
+#### 3.1.7 Inline Formatting
 
 - `**bold**` or `__bold__`
 - `*italic*` or `_italic_`
@@ -102,11 +179,11 @@ A line consisting of three or more `-` characters (optionally separated by space
 - `[text](url)` links
 - `![alt](src)` images
 
-#### 2.1.8 HTML Passthrough
+#### 3.1.8 Raw HTML Passthrough
 
 Raw HTML elements in the Markdown source are preserved in the output. This allows authors to inject custom elements, but should be used sparingly.
 
-### 2.2 YAML Front Matter (Optional)
+### 3.2 YAML Front Matter (Optional)
 
 Documents may begin with a YAML front matter block delimited by `---`:
 
@@ -122,7 +199,7 @@ customCSS: |
 ```
 
 | Field | Type | Default | Description |
-|-------|------|---------|-------------|
+| --- | --- | --- | --- |
 | `title` | string | (first h1) | Document title |
 | `theme` | `"dark"` / `"light"` | `"dark"` | Default theme |
 | `tocDepth` | `2` / `3` / `4` | `3` | Maximum heading level in TOC |
@@ -131,11 +208,13 @@ customCSS: |
 | `customCSS` | string | `""` | Additional CSS injected into `<style>` |
 | `customJS` | string | `""` | Additional JS appended to `<script>` |
 
+Note: the `---` delimiters used for YAML front matter are **not** thematic breaks. The parser must distinguish document-start `---` (front matter) from mid-document `---` (horizontal rule). Per CommonMark, a `---` that appears immediately after the document start (before any other block-level content) is treated as a potential front matter delimiter by compatible parsers, and falls back to a thematic break if no valid YAML follows.
+
 ---
 
-## 3. Architecture & Pipeline
+## 4. Architecture and Pipeline
 
-### 3.1 Overview
+### 4.1 Overview
 
 The conversion proceeds through four sequential stages:
 
@@ -175,7 +254,7 @@ The conversion proceeds through four sequential stages:
  └──────────────┘
 ```
 
-### 3.2 Stage 1 — Parser
+### 4.2 Stage 1 — Parser
 
 **Input:** Raw Markdown string  
 **Output:** An abstract syntax tree (AST)
@@ -185,9 +264,9 @@ The parser tokenizes the Markdown and produces a tree of node objects. Each node
 **Node types:**
 
 | Type | Properties | Description |
-|------|------------|-------------|
+| --- | --- | --- |
 | `document` | `children` | Root node |
-| `heading` | `level` (1–6), `text`, `id` | Section heading |
+| `heading` | `level` (1-6), `text`, `id` | Section heading |
 | `paragraph` | `children` (inline) | Text paragraph |
 | `code_block` | `language`, `code` | Fenced code block |
 | `table` | `headers`, `rows`, `alignments` | Pipe table |
@@ -202,26 +281,26 @@ The parser tokenizes the Markdown and produces a tree of node objects. Each node
 | `link` | `href`, `text` | Hyperlink (inline) |
 | `image` | `src`, `alt` | Image (inline) |
 
-### 3.3 Stage 2 — Transformer
+### 4.3 Stage 2 — Transformer
 
 **Input:** Raw AST  
 **Output:** Annotated AST
 
-The transformer walks the AST and applies the following transforms:
+The transformer walks the AST and applies the following transforms.
 
-**3.3.1 Section Numbering**
+#### 4.3.1 Section Numbering
 
 A three-level counter `[h2, h3, h4]` is maintained. As each heading is encountered:
 
 1. Increment its level's counter.
 2. Reset all deeper counters to 0.
-3. Store the computed number (e.g., `2.1.3`) on the heading node.
+3. Store the computed number (e.g. `2.1.3`) on the heading node.
 
 If the heading's raw text (from the Markdown source) already begins with a number pattern (e.g. `## 1. Getting Started`), that prefix is stripped before the computed number is prepended during Stage 3. This prevents double-numbering from manually numbered source headings.
 
-The computed number is rendered into the heading text during Stage 3 (§4.6). The client-side `buildTOC()` function does not manipulate heading numbers; it reads the already-correct numbers from the rendered DOM.
+The computed number is rendered into the heading text during Stage 3 (§5.6). The client-side `buildTOC()` function does not manipulate heading numbers; it reads the already-correct numbers from the rendered DOM.
 
-**3.3.2 TOC Construction**
+#### 4.3.2 TOC Construction
 
 The transformer builds a TOC tree from all `heading` nodes at levels `h2` through `h4`. Each TOC entry stores:
 
@@ -232,13 +311,14 @@ The transformer builds a TOC tree from all `heading` nodes at levels `h2` throug
 
 The TOC tree is attached to the root document node.
 
-**3.3.3 Callout Detection**
+#### 4.3.3 Callout Detection
 
 For each `blockquote` node, the first paragraph's first text child is checked against the callout markers. If matched, the marker is removed from the text and the `callout` property is set on the blockquote node.
 
-**3.3.4 ID Generation**
+#### 4.3.4 ID Generation
 
 Each heading is assigned an `id` attribute following this priority:
+
 1. Explicit `{#custom-id}` suffix on the heading
 2. Auto-generated from the heading text:
    - Lowercased
@@ -246,7 +326,7 @@ Each heading is assigned an `id` attribute following this priority:
    - Leading/trailing hyphens stripped
    - Collapsed consecutive hyphens
 
-### 3.4 Stage 3 — Renderer
+### 4.4 Stage 3 — Renderer
 
 **Input:** Annotated AST  
 **Output:** HTML strings (body content + TOC)
@@ -254,32 +334,32 @@ Each heading is assigned an `id` attribute following this priority:
 The renderer walks the annotated AST depth-first and produces two HTML strings:
 
 1. **`bodyHtml`** — the main content area (sections, code blocks, tables, etc.)
-2. **`tocHtml`** — the sidebar navigation tree (nested `<ul>`/`<li>` elements)
+2. **`tocHtml`** — the sidebar navigation tree (nested `<ul>` / `<li>` elements)
 
-Each `h2` section and its descendants must be wrapped in a `<section>` element with an `id` attribute matching the heading's auto-generated or explicit ID. The `<h2>` heading inside the section should also carry the same `id` (matching the section's `id`), ensuring browser fragment links target the heading directly. Nested `h3`/`h4` headings within an `h2` section are not wrapped in their own `<section>` elements — the `h2` `<section>` serves as the scroll-spy anchor boundary.
+Each `h2` section and its descendants must be wrapped in a `<section>` element with an `id` attribute matching the heading's auto-generated or explicit ID. The `<h2>` heading inside the section should also carry the same `id` (matching the section's `id`), ensuring browser fragment links target the heading directly. Nested `h3` / `h4` headings within an `h2` section are not wrapped in their own `<section>` elements — the `h2` `<section>` serves as the scroll-spy anchor boundary.
 
-**3.4.1 Syntax Highlighting**
+#### 4.4.1 Syntax Highlighting
 
-When a `code_block` node has a recognized language, its content is passed through a language-specific highlighter that produces tokenized HTML. See §6 for the token specification.
+When a `code_block` node has a recognized language, its content is passed through a language-specific highlighter that produces tokenized HTML. See §7 for the token specification.
 
 For unrecognized or missing languages, the code is HTML-escaped and wrapped in `<pre><code>` without highlighting.
 
-**3.4.2 Code Copy Buttons**
+#### 4.4.2 Code Copy Buttons
 
-JavaScript (see §4.4) injects a "Copy" button into each `<pre>` element at runtime. The renderer does **not** add these buttons in the HTML — they are added client-side.
+JavaScript (see §5.4) injects a "Copy" button into each `<pre>` element at runtime. The renderer does **not** add these buttons in the HTML — they are added client-side.
 
-**3.4.3 Code Blocks Inside Lists**
+#### 4.4.3 Code Blocks Inside Lists
 
 When a fenced code block appears inside a list item, it is rendered as a standard `<pre><code>` block. The code block's left margin should align with the list item's text content (not the list marker). The renderer should not apply list-item padding or indentation to the code block beyond what the `<pre>` element's default styling provides.
 
-### 3.5 Stage 4 — Assembler
+### 4.5 Stage 4 — Assembler
 
 **Input:** `bodyHtml`, `tocHtml`, front matter metadata  
 **Output:** Complete HTML file
 
 The assembler replaces placeholders in a template:
 
-```
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -287,7 +367,7 @@ The assembler replaces placeholders in a template:
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{{title}}</title>
   <style>
-    /* All CSS from §4.1 */
+    /* All CSS from §5.1 */
     {{customCSS}}
   </style>
 </head>
@@ -304,7 +384,7 @@ The assembler replaces placeholders in a template:
   </nav>
   <main id="content">{{bodyHtml}}</main>
   <script>
-    /* All JavaScript from §4 */
+    /* All JavaScript from §5 */
     {{customJS}}
   </script>
 </body>
@@ -313,16 +393,16 @@ The assembler replaces placeholders in a template:
 
 ---
 
-## 4. Output Feature Specifications
+## 5. Output Feature Specifications
 
-### 4.1 Theme System
+### 5.1 Theme System
 
-**4.1.1 CSS Custom Properties**
+#### 5.1.1 CSS Custom Properties
 
 Two sets of CSS custom properties are defined under `:root` (dark theme) and `body.light-theme` (light theme):
 
 | Variable | Dark Value | Light Value | Purpose |
-|----------|-----------|-------------|---------|
+| --- | --- | --- | --- |
 | `--base` | `#1e1e2e` | `#eff1f5` | Page background |
 | `--mantle` | `#181825` | `#e6e9ef` | Sidebar background, table header |
 | `--crust` | `#11111b` | `#dce0e8` | Header background, code block |
@@ -339,29 +419,32 @@ Two sets of CSS custom properties are defined under `:root` (dark theme) and `bo
 | `--teal` | `#94e2d5` | `#179299` | h4 headings, anchor tags |
 | `--overlay0` | `#6c7086` | `#9ca0b0` | Comments, null values |
 
-**4.1.2 User Preference Persistence**
+#### 5.1.2 User Preference Persistence
 
 The theme toggle button calls `toggleTheme()` which:
+
 1. Toggles `light-theme` class on `<body>`
 2. Updates button text ("Light" ↔ "Dark")
-3. Persists choice in `localStorage` keyed as `md2html-theme` (implementations generating multiple standalone documents should use unique keys per document, e.g. `{filename-slug}-theme`, to avoid theme conflicts when several documents are open simultaneously)
+3. Persists choice in `localStorage` keyed as `md2html-theme`
+
+Implementations generating multiple standalone documents should use unique keys per document, e.g. `{filename-slug}-theme`, to avoid theme conflicts when several documents are open simultaneously.
 
 On page load, any saved preference is applied before rendering (`<script>` runs at end of `<body>` to avoid flash).
 
-**4.1.3 `prefers-color-scheme`**
+#### 5.1.3 `prefers-color-scheme`
 
 If no saved preference exists, the system respects the user's OS-level `prefers-color-scheme` media query as the initial default.
 
-### 4.2 Table of Contents
+### 5.2 Table of Contents
 
-**4.2.1 Generation**
+#### 5.2.1 Generation
 
-The TOC is built from `h2`–`h4` heading nodes during Stage 2. It is rendered as a nested unordered list in the sidebar `<nav>`:
+The TOC is built from `h2`-`h4` heading nodes during Stage 2. It is rendered as a nested unordered list in the sidebar `<nav>`:
 
 ```html
 <ul id="toc-list">
   <li class="toc-h2">
-      <a href="#getting-started">
+    <a href="#getting-started">
       <span class="toc-number">1</span> What Is YAML
     </a>
     <ul>
@@ -375,7 +458,7 @@ The TOC is built from `h2`–`h4` heading nodes during Stage 2. It is rendered a
 </ul>
 ```
 
-**4.2.2 Scroll-spy Active Tracking**
+#### 5.2.2 Scroll-spy Active Tracking
 
 JavaScript monitors the `scroll` event and determines which heading is currently at the top of the viewport (using `offsetTop` with a 120px offset to account for the fixed header). The corresponding TOC link receives the `active` class:
 
@@ -389,12 +472,12 @@ JavaScript monitors the `scroll` event and determines which heading is currently
 
 The active link is computed by iterating all `<section>` elements in reverse document order and selecting the first one whose `offsetTop` ≤ `scrollY + 120`.
 
-### 4.3 Syntax Highlighting
+### 5.3 Syntax Highlighting
 
-**4.3.1 Supported Languages**
+#### 5.3.1 Supported Languages
 
-| Language | Tag | Highlighter |
-|----------|-----|-------------|
+| Language | Tags | Highlighter |
+| --- | --- | --- |
 | YAML | `yaml`, `yml` | `highlightYAML` |
 | Python | `python`, `py` | `highlightPython` |
 | JavaScript | `javascript`, `js`, `node` | `highlightJS` |
@@ -403,12 +486,12 @@ The active link is computed by iterating all `<section>` elements in reverse doc
 | TOML | `toml` | `highlightTOML` |
 | Bash | `bash`, `sh`, `shell`, `zsh` | `highlightBash` |
 
-**4.3.2 Token Types & CSS Classes**
+#### 5.3.2 Token Types and CSS Classes
 
 All highlighters emit HTML with the following token classes:
 
 | Token | CSS Class | Applies To |
-|-------|-----------|------------|
+| --- | --- | --- |
 | Key | `hl-key` | YAML keys, JSON keys, TOML section headers |
 | String | `hl-str` | Quoted strings (single, double, template) |
 | Number | `hl-num` | Integers, floats |
@@ -426,14 +509,14 @@ All highlighters emit HTML with the following token classes:
 | Variable | `hl-variable` | Shell variables (`$HOME`), template vars |
 | Tag | `hl-tag` | YAML tags (`!something`) |
 
-**4.3.3 Implementation Notes**
+#### 5.3.3 Implementation Notes
 
 - Highlighters operate line-by-line on the raw text.
 - Comments are detected and separated from the body before other tokenization to prevent false matches.
 - All text is HTML-escaped before tokenization to prevent XSS.
 - Tokenization uses regular expressions applied in a specific priority order (literal matches before patterns, specific patterns before general ones).
 
-### 4.4 Code Copy Buttons
+### 5.4 Code Copy Buttons
 
 At runtime (client-side JavaScript), for each `<pre>` element:
 
@@ -442,7 +525,7 @@ At runtime (client-side JavaScript), for each `<pre>` element:
 3. Button shows "Copied!" feedback for 2 seconds.
 4. The button is hidden until the user hovers over the `<pre>` block (opacity transition).
 
-### 4.5 Callouts
+### 5.5 Callouts
 
 Callouts are rendered as `<div>` elements with appropriate classes:
 
@@ -455,14 +538,14 @@ Callouts are rendered as `<div>` elements with appropriate classes:
 Available variants:
 
 | Variant | CSS Class | Marker | Left Border Color |
-|---------|-----------|--------|-------------------|
+| --- | --- | --- | --- |
 | Info | `callout-info` | `[!INFO]` | `--blue` |
 | Warning | `callout-warning` | `[!WARNING]` | `--yellow` |
 | Danger | `callout-danger` | `[!DANGER]` | `--red` |
 
 Each variant sets a semi-transparent background and a 4px left border in the corresponding color.
 
-### 4.6 Section Numbering
+### 5.6 Section Numbering
 
 A multi-level counter is computed during Stage 2:
 
@@ -472,16 +555,16 @@ A multi-level counter is computed during Stage 2:
 
 Both the heading text and the TOC entry display the number. The number is prepended to the rendered heading text during Stage 3.
 
-### 4.7 Responsive Layout
+### 5.7 Responsive Layout
 
 | Breakpoint | Behavior |
-|------------|----------|
+| --- | --- |
 | **≥768px** | Fixed header (60px), fixed left sidebar (260px), content area with left margin |
 | **<768px** | Fixed header, sidebar hidden off-screen with `transform: translateX(-100%)`, hamburger menu button visible in header, sidebar slides in when `.open` class is toggled |
 
 At mobile widths, clicking outside the sidebar (on the content area) dismisses it via a document-level click handler.
 
-### 4.8 Print Styles
+### 5.8 Print Styles
 
 When printed:
 
@@ -490,7 +573,7 @@ When printed:
 - Colors are overridden to a white/black/gray palette
 - Backgrounds are removed (`print-color-adjust: exact` is not set, so browsers default to saving ink)
 
-### 4.9 Single-File Output
+### 5.9 Single-File Output
 
 The generated HTML contains everything:
 
@@ -499,32 +582,32 @@ The generated HTML contains everything:
 - **Fonts:** Uses system font stacks (`-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` for UI, `"SF Mono", "Fira Code", Consolas, monospace` for code). No font files are embedded.
 - **Icons:** Unicode characters only (☰ for menu, no icon fonts or SVGs unless provided in custom CSS).
 
-### 4.10 Accessibility
+### 5.10 Accessibility
 
 The generated HTML should include the following accessibility attributes:
 
 | Element | Attribute | Value |
-|---------|-----------|-------|
+| --- | --- | --- |
 | `<nav id="sidebar">` | `aria-label` | `"Table of Contents"` |
 | `<button id="menu-toggle">` | `aria-label` | `"Toggle navigation"` |
 | `<button id="theme-toggle">` | `aria-label` | `"Toggle dark/light theme"` |
 | `<th>` (table headers) | `scope` | `"col"` (column headers) or `"row"` (row headers) |
 | `<img>` | `alt` | Preserved verbatim from Markdown source; empty `alt=""` if no alt text |
 
-The theme toggle button toggles between "Light" and "Dark" text labels. The aria-label remains constant as it describes the button's function, not its current state.
+The theme toggle button toggles between "Light" and "Dark" text labels. The `aria-label` remains constant as it describes the button's function, not its current state.
 
 ---
 
-## 5. Configuration
+## 6. Configuration
 
-### 5.1 CLI Interface (Reference)
+### 6.1 CLI Interface (Reference)
 
 ```
 md2html [options] <input.md> [output.html]
 ```
 
 | Flag | Default | Description |
-|------|---------|-------------|
+| --- | --- | --- |
 | `--title` | (from front matter or h1) | Document title |
 | `--theme` | `dark` | Default theme (`dark`, `light`) |
 | `--toc-depth` | `3` | Max TOC heading level (`2`, `3`, `4`) |
@@ -534,7 +617,7 @@ md2html [options] <input.md> [output.html]
 | `--custom-js` | `""` | Path to additional JS file |
 | `--watch` | `false` | Watch input file for changes and regenerate |
 
-### 5.2 API Interface (Reference)
+### 6.2 API Interface (Reference)
 
 ```python
 def convert(markdown: str, **options) -> str:
@@ -548,9 +631,9 @@ Options dict mirrors the CLI flags (using `snake_case`).
 
 ---
 
-## 6. Syntax Highlighting Reference
+## 7. Syntax Highlighting Reference
 
-### 6.1 YAML Highlighter (`highlightYAML`)
+### 7.1 YAML Highlighter (`highlightYAML`)
 
 Lines are processed in order:
 
@@ -563,47 +646,47 @@ Lines are processed in order:
 7. **List items:** Leading `- ` gets `hl-indicator`, remainder goes through value highlighter
 8. **Flow brackets:** `{}` and `[]` get `hl-punctuation`
 9. **Value patterns (in order):**
-   - `null`/`~` → `hl-null`
-   - `true`/`false`/`yes`/`no`/`on`/`off` → `hl-bool`
+   - `null` / `~` → `hl-null`
+   - `true` / `false` / `yes` / `no` / `on` / `off` → `hl-bool`
    - Number (int or float) → `hl-num`
    - Quoted string → `hl-str`
    - Plain string → `hl-str`
 
-### 6.2 Python Highlighter (`highlightPython`)
+### 7.2 Python Highlighter (`highlightPython`)
 
 - Keywords: `import from def class with open as for in if else elif return print try except raise while break continue and or not is None True False`
 - Builtins: `yaml json`
 - Strings: single, double, triple-quoted (both `'` and `"`)
 - Comments: `#` line comments
 
-### 6.3 JavaScript Highlighter (`highlightJS`)
+### 7.3 JavaScript Highlighter (`highlightJS`)
 
 - Keywords: `const let var function return if else for while import require from async await new try catch throw true false null undefined`
 - Strings: single, double, backtick
 - Comments: `//` line comments
 
-### 6.4 Go Highlighter (`highlightGo`)
+### 7.4 Go Highlighter (`highlightGo`)
 
 - Keywords: `import package func var type struct interface map string int bool error nil true false if else for range return err`
 - Strings: double-quoted, backtick raw strings
 - Comments: `//` line comments
 
-### 6.5 JSON Highlighter (`highlightJSON`)
+### 7.5 JSON Highlighter (`highlightJSON`)
 
 - Keys: `"key":` pattern → key gets `hl-key`, colon gets `hl-punctuation`
 - String values: `: "value"` → value gets `hl-str`
 - Number values: `: 42` → value gets `hl-num`
-- Boolean/null: `: true`, `: false`, `: null` → `hl-bool`
-- Brackets/braces: `{}` `[]` → `hl-punctuation`
+- Boolean / null: `: true`, `: false`, `: null` → `hl-bool`
+- Brackets / braces: `{}` `[]` → `hl-punctuation`
 
-### 6.6 TOML Highlighter (`highlightTOML`)
+### 7.6 TOML Highlighter (`highlightTOML`)
 
 - Section headers: `[section]` → `hl-key`
 - Key-value pairs: `key = value` — key gets `hl-key`, `=` gets `hl-punctuation`
-- Value types follow same pattern as YAML/JSON
+- Value types follow same pattern as YAML / JSON
 - Comments: `#` line comments
 
-### 6.7 Bash Highlighter (`highlightBash`)
+### 7.7 Bash Highlighter (`highlightBash`)
 
 - Comments: `#` line comments
 - Variables: `$WORD` or `${WORD}` → `hl-variable`
@@ -611,12 +694,12 @@ Lines are processed in order:
 
 ---
 
-## 7. Error Handling & Edge Cases
+## 8. Error Handling and Edge Cases
 
-### 7.1 Malformed Input
+### 8.1 Malformed Input
 
 | Condition | Behavior |
-|-----------|----------|
+| --- | --- |
 | Empty file | Produces minimal valid HTML with empty body |
 | Unclosed fenced code block | Code is highlighted from start to end of file |
 | Missing front matter closing `---` | Front matter parsed until end of file; invalid YAML is silently ignored |
@@ -624,35 +707,36 @@ Lines are processed in order:
 | Invalid UTF-8 | Characters are replaced with U+FFFD replacement character |
 | Extremely deep heading nesting | All headings are rendered; TOC generation is limited to `tocDepth` (max 4) |
 | Pipe table with misaligned columns | Table is rendered as-is; missing cells become empty |
+| Ambiguous `---` after paragraph | Per CommonMark, treated as setext heading underline unless preceded by a blank line; md2html follows the CommonMark spec |
 
-### 7.2 Runtime (Client-side JS)
+### 8.2 Runtime (Client-side JS)
 
 | Condition | Behavior |
-|-----------|----------|
+| --- | --- |
 | `localStorage` unavailable (private browsing) | Theme preference persists for session only; no error thrown |
 | `navigator.clipboard` unavailable (insecure context) | Copy button does nothing silently |
 | DOM elements missing (partial render) | Operations bail early with null-checks; no runtime errors |
-| Very large document (>10k headings) | Scroll-spy uses throttled scroll handler (requestAnimationFrame) |
+| Very large document (>10k headings) | Scroll-spy uses throttled scroll handler (`requestAnimationFrame`) |
 
-### 7.3 Performance Considerations
+### 8.3 Performance Considerations
 
 - Syntax highlighting runs at build time (not in the browser), so code complexity does not affect page load.
 - Scroll-spy uses a single scroll listener with `{ passive: true }`.
 - The TOC is built once; no dynamic re-rendering occurs after page load.
 
-### 7.4 Content Authoring Guidelines
+### 8.4 Content Authoring Guidelines
 
-**7.4.1 External URL Verification**
+#### 8.4.1 External URL Verification
 
 All external reference URLs included in the Markdown source should be verified as reachable (HTTP 200) before publication. URL paths may differ from expected locations — for example, some sites place documentation at `/section/page-name/` rather than `/section/sub-section/page-name/`. Automated link checking is recommended as part of the build pipeline.
 
-**7.4.2 Security Considerations**
+#### 8.4.2 Security Considerations
 
-While the renderer HTML-escapes code block content before tokenization (§4.3.3), raw HTML passthrough (§2.1.8) allows arbitrary HTML elements. Authors should not source content from untrusted origins. The clipboard API copy mechanism (§4.4) falls back silently when `navigator.clipboard` is unavailable (e.g. insecure HTTP contexts).
+While the renderer HTML-escapes code block content before tokenization (§5.3.3), raw HTML passthrough (§3.1.8) allows arbitrary HTML elements. Authors should not source content from untrusted origins. The clipboard API copy mechanism (§5.4) falls back silently when `navigator.clipboard` is unavailable (e.g. insecure HTTP contexts).
 
 ---
 
-## 8. Output File Structure
+## 9. Output File Structure
 
 Annotated skeleton of the generated HTML:
 
@@ -671,7 +755,7 @@ Annotated skeleton of the generated HTML:
     :root { /* dark theme variables */ }
     body.light-theme { /* light theme variables */ }
 
-    /* Reset & base */
+    /* Reset and base */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
 
@@ -684,7 +768,7 @@ Annotated skeleton of the generated HTML:
     h2, h3, h4 { ... }
     p, a, strong, em { ... }
 
-    /* Blockquotes & callouts */
+    /* Blockquotes and callouts */
     blockquote { ... }
     .callout { ... }
     .callout-info { ... }
@@ -787,9 +871,9 @@ Annotated skeleton of the generated HTML:
 
 ---
 
-## 9. Example Walkthrough
+## 10. Example Walkthrough
 
-### 9.1 Input
+### 10.1 Input
 
 ```markdown
 # My Guide
@@ -821,7 +905,7 @@ server:
 ### Optimization Tips
 
 | Technique | Benefit |
-|-----------|---------|
+| --- | --- |
 | Caching | Faster loads |
 | Minification | Smaller bundles |
 
@@ -830,11 +914,12 @@ server:
 *End of guide.*
 ```
 
-### 9.2 Pipeline Flow
+### 10.2 Pipeline Flow
 
 **Stage 1 (Parser):** Produces AST with nodes: `document` → `heading(h1)`, `heading(h2)`, `heading(h3)`, `paragraph`, `code_block(bash)`, `heading(h3)`, `blockquote(callout=info)`, `paragraph`, `code_block(yaml)`, `heading(h2)`, `heading(h3)`, `table`, `hr`, `paragraph`.
 
 **Stage 2 (Transformer):**
+
 - h1 "My Guide" → document title (not numbered, not in TOC)
 - h2 "Getting Started" → numbered `1`
 - h3 "Installation" → numbered `1.1`
@@ -846,7 +931,7 @@ server:
 
 **Stage 4 (Assembler):** Title "My Guide" inserted into `<title>` and `<h1>`. Body HTML placed in `<main>`. TOC HTML placed in `<nav id="sidebar">`. CSS and JS templates inlined.
 
-### 9.3 Generated HTML (Key Sections)
+### 10.3 Generated HTML (Key Sections)
 
 ```html
 <!DOCTYPE html>
@@ -910,28 +995,128 @@ server:
 
 ---
 
-## 10. Migration & Compatibility
+## 11. Migration and Compatibility
 
-### 10.1 From Standard Markdown Processors
+### 11.1 From Standard Markdown Processors
 
 | Feature | CommonMark | GFM | md2html |
-|---------|-----------|-----|---------|
+| --- | --- | --- | --- |
 | ATX headings | ✅ | ✅ | ✅ |
 | Setext headings | ✅ | ✅ | ❌ |
 | Fenced code blocks | ✅ | ✅ | ✅ |
 | Indented code blocks | ✅ | ✅ | ❌ |
 | Pipe tables | ❌ | ✅ | ✅ |
-| Task lists | ❌ | ✅ | ❌ |
-| Strikethrough | ❌ | ✅ | ❌ |
-| Auto-links | ❌ | ✅ | ✅ |
-| Callout markers | ❌ | ❌ | ✅ |
-| YAML front matter | ❌ | ❌ | ✅ |
+| Task lists (checkboxes) | ❌ | ✅ | ❌ |
+| Strikethrough (`~~`) | ❌ | ✅ | ❌ |
+| Auto-links (angle-bracket) | ❌ | ✅ | ✅ |
+| Auto-links (www) | ❌ | ✅ | ❌ |
+| Emoji shortcodes (`:smile:`) | ❌ | ✅ | ❌ |
+| Footnotes | ❌ | ❌ | ❌ |
+| Subscript / Superscript | ❌ | ❌ | ❌ |
+| Heading ID generation | ❌ | ✅ | ✅ (custom) |
+| YAML front matter | ❌ | ❌ | ✅ (custom) |
+| Callout markers (`[!INFO]`) | ❌ | ❌ | ✅ (custom) |
 
-### 10.2 Browser Support
+### 11.2 Browser Support
 
 - **Desktop:** Chrome 90+, Firefox 90+, Safari 15+, Edge 90+
 - **Mobile:** iOS Safari 15+, Android Chrome 90+
 - Requires: `localStorage`, `navigator.clipboard`, `Promise`, `classList`, CSS Custom Properties, CSS `var()`
+
+---
+
+## 12. Output Validation
+
+Generated HTML output should be verified against the following criteria:
+
+| Check | Method |
+| --- | --- |
+| **Valid HTML** | Parse with a standards-compliant parser; fix any structural errors |
+| **Theme toggle** | Toggle dark/light; verify CSS custom properties swap correctly |
+| **Mobile layout** | Test at viewport width <768px; sidebar hides off-screen, hamburger button appears |
+| **Print layout** | Print preview; sidebar, header bar, copy buttons, and toggle buttons must be hidden |
+| **Scroll-spy** | Scroll through the document; verify the active TOC link updates to match the current section |
+| **Copy button** | Click a code block's copy button; verify "Copied!" feedback appears and clipboard content matches the code block |
+| **No-JS degradation** | Disable JavaScript; verify the document remains fully readable, all content is visible, and no empty containers remain |
+| **External links** | Verify all reference URLs return HTTP 200; flag any that redirect or return errors |
+
+---
+
+## 13. Input Markdown Validation
+
+Source Markdown files should be validated before conversion to catch issues that produce degraded HTML output. Validation checks for CommonMark and GFM compliance, structural integrity, and front matter correctness.
+
+### 13.1 Validation Pipeline
+
+Validation uses two parsers:
+
+| Layer | Tool | Scope |
+| --- | --- | --- |
+| CommonMark | `commonmark.Parser` | Core Markdown syntax: headings, lists, code spans, blockquotes, thematic breaks |
+| GFM + front matter | `markdown-it-py` + `front_matter_plugin` | GFM tables, fenced code blocks, autolinks, YAML front matter |
+
+Each file is parsed through both layers. The GFM parser also detects:
+
+- **`parse_error` tokens** — malformed syntax the parser could not reconcile
+- **`code_block` tokens** (indented code blocks) — flagged as warnings; authors should use fenced code blocks instead
+- **Table balance** — mismatched `tr_open` / `tr_close`, `th_open` / `th_close`, or `td_open` / `td_close` indicate malformed tables
+- **YAML front matter** — validated with `yaml.safe_load()` if PyYAML is available
+
+### 13.2 Pass / Fail Criteria
+
+| Tier | Criteria | Exit Code |
+| --- | --- | --- |
+| **PASS** | Zero parse errors, zero indented code blocks, all tables balanced, front matter valid (if present) | `0` |
+| **WARN** | No hard errors, but indented code blocks or empty front matter blocks exist | `1` |
+| **FAIL** | Parse errors, unbalanced tables, invalid YAML, or parser crashes | `2` |
+
+A WARN file still produces valid HTML, but the indented code blocks may not render as intended. A FAIL file should be corrected before conversion.
+
+### 13.3 Usage
+
+Install the required packages:
+
+```bash
+pip install commonmark markdown-it-py mdit-py-plugins linkify-it-py pyyaml
+```
+
+Validate specific files:
+
+```bash
+python3 tools/validate_md.py spec.md agent.md
+```
+
+Auto-discover all `*.md` files in the repo root:
+
+```bash
+python3 tools/validate_md.py
+```
+
+Machine-readable output (for CI):
+
+```bash
+python3 tools/validate_md.py --ci
+```
+
+### 13.4 Makefile Integration
+
+A `Makefile` at the repo root provides two targets:
+
+```makefile
+validate       # human-readable output for all *.md files
+validate-ci    # machine-readable output for CI pipelines
+```
+
+Run with:
+
+```bash
+make validate
+make validate-ci
+```
+
+### 13.5 CI Integration
+
+A GitHub Actions workflow (`.github/workflows/validate.yml`) runs on every push and pull request that touches `*.md`, `tools/validate_md.py`, or `Makefile`. The workflow installs dependencies and runs `make validate-ci`. A non-zero exit code causes the workflow to fail, preventing non-compliant Markdown from being merged.
 
 ---
 
@@ -971,20 +1156,13 @@ The full JavaScript template is organized in this execution order:
 
 ---
 
-## 11. Output Validation
+## References
 
-Generated HTML output should be verified against the following criteria:
-
-| Check | Method |
-|-------|--------|
-| **Valid HTML** | Parse with a standards-compliant parser; fix any structural errors |
-| **Theme toggle** | Toggle dark/light; verify CSS custom properties swap correctly |
-| **Mobile layout** | Test at viewport width <768px; sidebar hides off-screen, hamburger button appears |
-| **Print layout** | Print preview; sidebar, header bar, copy buttons, and toggle buttons must be hidden |
-| **Scroll-spy** | Scroll through the document; verify the active TOC link updates to match the current section |
-| **Copy button** | Click a code block's copy button; verify "Copied!" feedback appears and clipboard content matches the code block |
-| **No-JS degradation** | Disable JavaScript; verify the document remains fully readable, all content is visible, and no empty containers remain |
-| **External links** | Verify all reference URLs return HTTP 200; flag any that redirect or return errors |
+- [CommonMark Specification](https://spec.commonmark.org/) — The standard Markdown specification targeted by md2html.
+- [GitHub Flavored Markdown Specification](https://github.github.com/gfm/) — GFM extensions supported by md2html (pipe tables, auto-links).
+- [Catppuccin Theme](https://github.com/catppuccin/catppuccin) — Color palette used for the dark/light theme system.
+- [MDN: Clipboard API](https://developer.mozilla.org/en-US/docs/Web/API/Clipboard_API) — Reference for the `navigator.clipboard` API used by copy buttons.
+- [MDN: prefers-color-scheme](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-color-scheme) — Media query used for OS-level theme detection.
 
 ---
 
