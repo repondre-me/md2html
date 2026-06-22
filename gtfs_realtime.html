@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GTFS Realtime Tutorial</title>
+<style>
+:root {
+  --base: #1e1e2e;
+  --mantle: #181825;
+  --crust: #11111b;
+  --surface0: #313244;
+  --surface1: #45475a;
+  --text: #cdd6f4;
+  --subtext0: #a6adc8;
+  --subtext1: #bac2de;
+  --blue: #89b4fa;
+  --mauve: #cba6f7;
+  --green: #a6e3a1;
+  --yellow: #f9e2af;
+  --red: #f38ba8;
+  --teal: #94e2d5;
+  --pink: #f5c2e7;
+  --peach: #fab387;
+  --overlay0: #6c7086;
+  --sidebar-width: 260px;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --mono: "SF Mono", "Fira Code", "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  --radius: 8px;
+}
+body.light-theme {
+  --base: #eff1f5;
+  --mantle: #e6e9ef;
+  --crust: #dce0e8;
+  --surface0: #ccd0da;
+  --surface1: #bcc0cc;
+  --text: #4c4f69;
+  --subtext0: #6c6f85;
+  --subtext1: #5c5f77;
+  --blue: #1e66f5;
+  --mauve: #8839ef;
+  --green: #40a02b;
+  --yellow: #df8e1d;
+  --red: #d20f39;
+  --teal: #179299;
+  --pink: #ea76cb;
+  --peach: #fe640b;
+  --overlay0: #9ca0b0;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font);
+  background: var(--base);
+  color: var(--text);
+  line-height: 1.7;
+  font-size: 16px;
+}
+#header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  background: var(--crust);
+  border-bottom: 1px solid var(--surface0);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+}
+#header h1 {
+  font-size: 1.2rem;
+  color: var(--blue);
+  font-weight: 700;
+}
+#header-actions { display: flex; gap: 12px; align-items: center; }
+#theme-toggle {
+  background: var(--surface0);
+  border: 1px solid var(--surface1);
+  color: var(--text);
+  padding: 6px 14px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-family: var(--font);
+  transition: background 0.2s;
+}
+#theme-toggle:hover { background: var(--surface1); }
+#menu-toggle {
+  display: none;
+  background: var(--surface0);
+  border: 1px solid var(--surface1);
+  color: var(--text);
+  padding: 6px 12px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: 1.2rem;
+  font-family: var(--font);
+}
+#sidebar {
+  position: fixed;
+  top: 60px; left: 0;
+  width: var(--sidebar-width);
+  height: calc(100vh - 60px);
+  overflow-y: auto;
+  background: var(--mantle);
+  border-right: 1px solid var(--surface0);
+  padding: 16px 0;
+  z-index: 90;
+}
+#sidebar ul { list-style: none; }
+#sidebar > ul { padding: 0; }
+#sidebar a {
+  display: block;
+  padding: 6px 20px;
+  color: var(--subtext0);
+  text-decoration: none;
+  font-size: 0.88rem;
+  transition: color 0.15s, background 0.15s;
+  border-left: 3px solid transparent;
+}
+#sidebar a:hover {
+  color: var(--text);
+  background: var(--surface0);
+}
+#sidebar a.active {
+  color: var(--blue);
+  border-left-color: var(--blue);
+  background: rgba(137, 180, 250, 0.08);
+}
+#sidebar .toc-h3 { padding-left: 16px; }
+#sidebar .toc-h3 a { font-size: 0.82rem; }
+#sidebar .toc-h4 { padding-left: 32px; }
+#sidebar .toc-h4 a { font-size: 0.78rem; }
+.toc-number { color: var(--overlay0); margin-right: 4px; font-variant-numeric: tabular-nums; }
+#content {
+  margin-top: 60px;
+  margin-left: var(--sidebar-width);
+  padding: 40px 48px 80px;
+  max-width: 960px;
+}
+h2 {
+  font-size: 1.65rem;
+  color: var(--blue);
+  margin: 40px 0 16px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--surface0);
+}
+h2:first-of-type { margin-top: 0; }
+h3 {
+  font-size: 1.25rem;
+  color: var(--mauve);
+  margin: 28px 0 12px;
+}
+h4 {
+  font-size: 1.05rem;
+  color: var(--teal);
+  margin: 20px 0 10px;
+}
+p { margin: 0 0 14px; }
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--text); font-weight: 600; }
+em { color: var(--subtext0); }
+blockquote {
+  border-left: 4px solid var(--blue);
+  background: var(--mantle);
+  padding: 12px 18px;
+  margin: 16px 0;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  color: var(--subtext1);
+  font-size: 0.93rem;
+}
+blockquote p { margin: 0 0 4px; }
+blockquote p:last-child { margin: 0; }
+pre {
+  background: var(--crust);
+  border: 1px solid var(--surface0);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin: 12px 0 18px;
+  overflow-x: auto;
+  position: relative;
+  font-size: 0.87rem;
+  line-height: 1.55;
+}
+pre code {
+  font-family: var(--mono);
+  color: var(--text);
+  background: none;
+  padding: 0;
+  font-size: inherit;
+}
+code {
+  font-family: var(--mono);
+  background: var(--mantle);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.88em;
+}
+.copy-btn {
+  position: absolute;
+  top: 8px; right: 8px;
+  background: var(--surface0);
+  border: 1px solid var(--surface1);
+  color: var(--subtext0);
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s, background 0.2s;
+  font-family: var(--font);
+}
+pre:hover .copy-btn { opacity: 1; }
+.copy-btn:hover { background: var(--surface1); color: var(--text); }
+.copy-btn.copied { background: var(--green); color: var(--crust); border-color: var(--green); }
+.hl-key { color: var(--blue); }
+.hl-str { color: var(--green); }
+.hl-num { color: var(--yellow); }
+.hl-bool { color: var(--mauve); }
+.hl-null { color: var(--overlay0); font-style: italic; }
+.hl-comment { color: var(--overlay0); font-style: italic; }
+.hl-anchor { color: var(--teal); }
+.hl-alias { color: var(--teal); }
+.hl-indicator { color: var(--pink); font-weight: 600; }
+.hl-punctuation { color: var(--subtext0); }
+.hl-tag { color: var(--peach); }
+.hl-attr { color: var(--blue); }
+.hl-keyword { color: var(--mauve); }
+.hl-builtin { color: var(--teal); }
+.hl-string { color: var(--green); }
+.hl-number { color: var(--yellow); }
+.hl-operator { color: var(--peach); }
+.hl-function { color: var(--yellow); }
+.hl-variable { color: var(--pink); }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0 18px;
+  font-size: 0.92rem;
+}
+th, td {
+  padding: 10px 14px;
+  text-align: left;
+  border: 1px solid var(--surface0);
+}
+th {
+  background: var(--mantle);
+  color: var(--blue);
+  font-weight: 600;
+}
+td { background: var(--base); }
+tbody tr:nth-child(even) td { background: var(--mantle); }
+hr {
+  border: none;
+  border-top: 1px solid var(--surface0);
+  margin: 36px 0;
+}
+ul, ol { margin: 0 0 14px; padding-left: 24px; }
+li { margin-bottom: 4px; }
+li > ul, li > ol { margin-bottom: 0; }
+.callout {
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin: 16px 0;
+  font-size: 0.92rem;
+}
+.callout-warning {
+  background: rgba(249, 226, 175, 0.1);
+  border-left: 4px solid var(--yellow);
+}
+.callout-danger {
+  background: rgba(243, 139, 168, 0.1);
+  border-left: 4px solid var(--red);
+}
+.callout-info {
+  background: rgba(137, 180, 250, 0.1);
+  border-left: 4px solid var(--blue);
+}
+.alert {
+  display: inline-block;
+  font-weight: 600;
+  padding: 0 2px;
+}
+.alert-red { color: var(--red); }
+.alert-green { color: var(--green); }
+@media (max-width: 768px) {
+  #menu-toggle { display: block; }
+  #sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    width: 100%;
+    max-width: 300px;
+  }
+  #sidebar.open { transform: translateX(0); }
+  #content {
+    margin-left: 0;
+    padding: 20px 18px 60px;
+  }
+  pre { font-size: 0.8rem; padding: 12px 14px; }
+  .copy-btn { opacity: 1; }
+}
+@media print {
+  #sidebar, #header, .copy-btn, #theme-toggle, #menu-toggle { display: none !important; }
+  #content { margin-left: 0; margin-top: 0; padding: 20px; }
+  body { --base: #fff; --text: #000; --mantle: #f5f5f5; --crust: #eee; --surface0: #ddd; --blue: #1e66f5; --mauve: #8839ef; --green: #40a02b; --red: #d20f39; }
+}
+</style>
+</head>
+<body>
+
+<header id="header">
+  <h1>GTFS Realtime Tutorial</h1>
+  <div id="header-actions">
+    <button id="theme-toggle" onclick="toggleTheme()">Light</button>
+    <button id="menu-toggle" onclick="toggleMenu()" aria-label="Toggle navigation">☰</button>
+  </div>
+</header>
+
+<nav id="sidebar" aria-label="Table of Contents">
+  <ul id="toc-list"></ul>
+</nav>
+
+<main id="content">
+
+<section id="what-is-gtfs-realtime">
+<h2>1. What Is GTFS Realtime?</h2>
+
+<p><strong>GTFS Realtime</strong> is an extension to GTFS Schedule that allows transit agencies to provide <strong>live, up-to-date information</strong> about their fleet to application developers. While GTFS Schedule describes what is <em>planned</em> to happen, GTFS Realtime describes what is <em>actually</em> happening.</p>
+
+<p>It was designed with three goals in mind: ease of implementation, good interoperability with GTFS Schedule, and a focus on passenger information.</p>
+
+<blockquote>
+<p><strong>Data format</strong>: GTFS Realtime uses <strong>Protocol Buffers</strong> (protobuf), a language-neutral, platform-neutral mechanism for serializing structured data. Feeds are served via HTTP as binary <code>.pb</code> files.</p>
+<p><strong>Current version</strong>: v2.0. The <code>.proto</code> definition file is maintained at <a href="https://gtfs.org/documentation/realtime/proto/">gtfs.org</a>.</p>
+</blockquote>
+
+<h3>1.1 What GTFS Realtime Does</h3>
+<ul>
+  <li><strong>Trip Updates</strong>: delays, cancellations, route changes, skipped stops</li>
+  <li><strong>Vehicle Positions</strong>: real-time vehicle location, speed, congestion level</li>
+  <li><strong>Service Alerts</strong>: station closures, line disruptions, planned events</li>
+</ul>
+
+<h3>1.2 Common Use Cases</h3>
+<table>
+  <thead>
+    <tr><th>Use Case</th><th>Examples</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Live Departure Boards</strong></td><td>"Next bus in 3 minutes" at a stop</td></tr>
+    <tr><td><strong>Real-Time Trip Planning</strong></td><td>Apps adjusting routes based on delays</td></tr>
+    <tr><td><strong>Vehicle Tracking</strong></td><td>"Where is my bus?" maps</td></tr>
+    <tr><td><strong>Service Alerts</strong></td><td>Push notifications about disruptions</td></tr>
+    <tr><td><strong>Performance Analytics</strong></td><td>On-time performance measurement</td></tr>
+  </tbody>
+</table>
+</section>
+
+<hr>
+
+<section id="protocol-buffers">
+<h2>2. Protocol Buffers Overview</h2>
+
+<p>GTFS Realtime uses <strong>Protocol Buffers</strong> (protobuf) as its data serialisation format. Protobuf is:</p>
+
+<ul>
+  <li><strong>Compact</strong>: binary encoding produces smaller payloads than XML or JSON</li>
+  <li><strong>Fast</strong>: serialisation/deserialisation is more efficient</li>
+  <li><strong>Structured</strong>: data schema is defined in a <code>.proto</code> file</li>
+  <li><strong>Multi-language</strong>: generated code for Java, C++, Python, Go, JavaScript, Ruby, and more</li>
+</ul>
+
+<p>The schema is defined in <a href="https://github.com/google/transit/blob/master/gtfs-realtime/proto/gtfs-realtime.proto"><code>gtfs-realtime.proto</code></a>, which consumers use to generate language-specific code for parsing feeds.</p>
+
+<blockquote>
+<p><strong>Key concept</strong>: Even though protobuf data is binary, the specification defines the exact structure. Tools can convert protobuf to human-readable formats like JSON for debugging.</p>
+</blockquote>
+</section>
+
+<hr>
+
+<section id="feed-structure">
+<h2>3. Feed Structure</h2>
+
+<p>Every GTFS Realtime feed follows the same top-level structure:</p>
+
+<pre><code class="language-yaml">FeedMessage
+├── FeedHeader (required)
+│   ├── gtfs_realtime_version (string)
+│   ├── incrementality (enum: FULL_DATASET, DIFFERENTIAL)
+│   └── timestamp (uint64)
+└── FeedEntity[] (required)
+    ├── id (string)
+    └── (one of the following)
+        ├── trip_update (TripUpdate)
+        ├── vehicle (VehiclePosition)
+        └── alert (Alert)</code></pre>
+
+<h3>3.1 FeedMessage</h3>
+
+<p>The root message. Contains header metadata and repeated entity entries.</p>
+
+<table>
+  <thead>
+    <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>header</code></td><td>FeedHeader</td><td><strong>Required</strong></td><td>Feed metadata</td></tr>
+    <tr><td><code>entity</code></td><td>FeedEntity[]</td><td><strong>Required</strong></td><td>At least one entity must be present if there is real-time data</td></tr>
+  </tbody>
+</table>
+
+<h3>3.2 FeedHeader</h3>
+
+<table>
+  <thead>
+    <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>gtfs_realtime_version</code></td><td>string</td><td><strong>Required</strong></td><td>Must be <code>"2.0"</code> for v2.0 feeds</td></tr>
+    <tr><td><code>incrementality</code></td><td>enum</td><td>Optional</td><td><code>FULL_DATASET</code> (0, default) or <code>DIFFERENTIAL</code> (1)</td></tr>
+    <tr><td><code>timestamp</code></td><td>uint64</td><td><strong>Required</strong></td><td>POSIX timestamp of when the feed was generated</td></tr>
+  </tbody>
+</table>
+</section>
+
+<hr>
+
+<section id="feed-entities">
+<h2>4. Feed Entities</h2>
+
+<h3>4.1 Trip Updates (<code>trip_update</code>)</h3>
+
+<p>Describes <strong>real-time progress</strong> along a scheduled trip — delays, cancellations, route modifications.</p>
+
+<table>
+  <thead>
+    <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>trip</code></td><td>TripDescriptor</td><td><strong>Required</strong></td><td>Identifies the trip</td></tr>
+    <tr><td><code>vehicle</code></td><td>VehicleDescriptor</td><td>Optional</td><td>Vehicle operating the trip</td></tr>
+    <tr><td><code>stop_time_update[]</code></td><td>StopTimeUpdate</td><td>Optional</td><td>Per-stop arrival/departure updates</td></tr>
+    <tr><td><code>timestamp</code></td><td>uint64</td><td>Optional</td><td>When the update was generated</td></tr>
+    <tr><td><code>delay</code></td><td>int32</td><td>Optional</td><td>Overall delay (seconds, negative = ahead)</td></tr>
+    <tr><td><code>trip_properties</code></td><td>TripProperties</td><td>Optional</td><td>Modified trip properties (route_id, shape_id, etc.)</td></tr>
+  </tbody>
+</table>
+
+<h4>StopTimeUpdate fields</h4>
+
+<table>
+  <thead>
+    <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>stop_sequence</code></td><td>uint32</td><td>Conditionally</td><td>Stop order in <code>stop_times.txt</code></td></tr>
+    <tr><td><code>stop_id</code></td><td>string</td><td>Conditionally</td><td>Stop identifier from <code>stops.txt</code></td></tr>
+    <tr><td><code>arrival</code></td><td>StopTimeEvent</td><td>Optional</td><td>Updated arrival time</td></tr>
+    <tr><td><code>departure</code></td><td>StopTimeEvent</td><td>Optional</td><td>Updated departure time</td></tr>
+    <tr><td><code>schedule_relationship</code></td><td>enum</td><td>Optional</td><td><code>SCHEDULED</code> (0), <code>SKIPPED</code> (1), <code>NO_DATA</code> (2)</td></tr>
+  </tbody>
+</table>
+
+<p><strong>StopTimeEvent</strong> contains <code>delay</code> (seconds), <code>time</code> (POSIX timestamp), or <code>uncertainty</code> (seconds).</p>
+
+<h4>TripDescriptor fields</h4>
+
+<table>
+  <thead>
+    <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>trip_id</code></td><td>string</td><td>Conditionally</td><td>From <code>trips.txt</code></td></tr>
+    <tr><td><code>route_id</code></td><td>string</td><td>Optional</td><td>From <code>routes.txt</code></td></tr>
+    <tr><td><code>direction_id</code></td><td>uint32</td><td>Optional</td><td>From <code>trips.txt</code></td></tr>
+    <tr><td><code>start_time</code></td><td>string</td><td>Optional</td><td>Scheduled start time in <code>HH:MM:SS</code></td></tr>
+    <tr><td><code>start_date</code></td><td>string</td><td>Optional</td><td>Service date in <code>YYYYMMDD</code></td></tr>
+    <tr><td><code>schedule_relationship</code></td><td>enum</td><td>Optional</td><td><code>SCHEDULED</code> (0), <code>ADDED</code> (1), <code>CANCELED</code> (2), <code>DUPLICATED</code> (3)</td></tr>
+  </tbody>
+</table>
+
+<p><strong>Example (JSON representation):</strong></p>
+<pre><code class="language-json">{
+  "entity": [{
+    "id": "1",
+    "trip_update": {
+      "trip": {
+        "trip_id": "T101",
+        "start_time": "14:00:00",
+        "start_date": "20260622"
+      },
+      "stop_time_update": [{
+        "stop_sequence": 5,
+        "arrival": { "delay": 120 },
+        "departure": { "delay": 120 }
+      }]
+    }
+  }]
+}</code></pre>
+
+<h3>4.2 Vehicle Positions (<code>vehicle</code>)</h3>
+
+<p>Describes the <strong>current location and status</strong> of a vehicle.</p>
+
+<table>
+  <thead>
+    <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>trip</code></td><td>TripDescriptor</td><td>Optional</td><td>Trip the vehicle is operating</td></tr>
+    <tr><td><code>vehicle</code></td><td>VehicleDescriptor</td><td>Optional</td><td>Vehicle identification</td></tr>
+    <tr><td><code>position</code></td><td>Position</td><td>Optional</td><td>Geographic position</td></tr>
+    <tr><td><code>current_stop_sequence</code></td><td>uint32</td><td>Optional</td><td>Current stop index in the trip</td></tr>
+    <tr><td><code>stop_id</code></td><td>string</td><td>Optional</td><td>Current stop identifier</td></tr>
+    <tr><td><code>current_status</code></td><td>enum</td><td>Optional</td><td><code>INCOMING_AT</code> (0), <code>STOPPED_AT</code> (1), <code>IN_TRANSIT_TO</code> (2)</td></tr>
+    <tr><td><code>timestamp</code></td><td>uint64</td><td>Optional</td><td>POSIX timestamp of the position reading</td></tr>
+    <tr><td><code>congestion_level</code></td><td>enum</td><td>Optional</td><td><code>UNKNOWN_CONGESTION_LEVEL</code> (0) through <code>SEVERE_CONGESTION</code> (4)</td></tr>
+    <tr><td><code>occupancy_status</code></td><td>enum</td><td>Optional</td><td><code>EMPTY</code> (0) through <code>NOT_ACCEPTING_PASSENGERS</code> (6)</td></tr>
+  </tbody>
+</table>
+
+<h4>Position fields</h4>
+
+<table>
+  <thead>
+    <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>latitude</code></td><td>float</td><td><strong>Required</strong></td><td>WGS 84 latitude</td></tr>
+    <tr><td><code>longitude</code></td><td>float</td><td><strong>Required</strong></td><td>WGS 84 longitude</td></tr>
+    <tr><td><code>bearing</code></td><td>float</td><td>Optional</td><td>Direction of travel in degrees (0–360)</td></tr>
+    <tr><td><code>odometer</code></td><td>double</td><td>Optional</td><td>Distance traveled</td></tr>
+    <tr><td><code>speed</code></td><td>float</td><td>Optional</td><td>Speed in m/s</td></tr>
+  </tbody>
+</table>
+
+<p><strong>Example:</strong></p>
+<pre><code class="language-json">{
+  "entity": [{
+    "id": "v42",
+    "vehicle": {
+      "trip": { "trip_id": "T101" },
+      "vehicle": { "id": "BUS-221", "license_plate": "ABC-1234" },
+      "position": {
+        "latitude": 40.7128,
+        "longitude": -74.0060,
+        "bearing": 180.0,
+        "speed": 8.5
+      },
+      "current_stop_sequence": 3,
+      "current_status": "IN_TRANSIT_TO",
+      "timestamp": 1719072000,
+      "occupancy_status": "FEW_SEATS_AVAILABLE"
+    }
+  }]
+}</code></pre>
+
+<h3>4.3 Service Alerts (<code>alert</code>)</h3>
+
+<p>Provides <strong>notifications</strong> about events affecting the transit network.</p>
+
+<table>
+  <thead>
+    <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>active_period[]</code></td><td>TimeRange</td><td>Optional</td><td>Periods when the alert is active</td></tr>
+    <tr><td><code>informed_entity[]</code></td><td>EntitySelector</td><td><strong>Required</strong></td><td>Entities affected by the alert</td></tr>
+    <tr><td><code>cause</code></td><td>enum</td><td>Optional</td><td><code>UNKNOWN_CAUSE</code> (1) through <code>MEDICAL_EMERGENCY</code> (12)</td></tr>
+    <tr><td><code>effect</code></td><td>enum</td><td><strong>Required</strong></td><td><code>NO_SERVICE</code> (1) through <code>ACCESSIBILITY_ISSUE</code> (11)</td></tr>
+    <tr><td><code>url</code></td><td>TranslatedString</td><td>Optional</td><td>URL with more information</td></tr>
+    <tr><td><code>header_text</code></td><td>TranslatedString</td><td><strong>Required</strong></td><td>Alert headline</td></tr>
+    <tr><td><code>description_text</code></td><td>TranslatedString</td><td><strong>Required</strong></td><td>Full alert description</td></tr>
+    <tr><td><code>tts_header_text</code></td><td>TranslatedString</td><td>Optional</td><td>Text-to-speech version of the header</td></tr>
+    <tr><td><code>tts_description_text</code></td><td>TranslatedString</td><td>Optional</td><td>Text-to-speech version of the description</td></tr>
+    <tr><td><code>severity_level</code></td><td>enum</td><td>Optional</td><td><code>UNKNOWN_SEVERITY</code> (1), <code>INFO</code> (2), <code>WARNING</code> (3), <code>SEVERE</code> (4)</td></tr>
+  </tbody>
+</table>
+
+<p><strong>EntitySelector</strong> identifies which agency, route, trip, or stop is affected.</p>
+
+<p><strong>Example:</strong></p>
+<pre><code class="language-json">{
+  "entity": [{
+    "id": "alert-99",
+    "alert": {
+      "active_period": [
+        { "start": 1719072000, "end": 1719158400 }
+      ],
+      "informed_entity": [
+        { "route_id": "M15" }
+      ],
+      "cause": "CONSTRUCTION",
+      "effect": "DETOUR",
+      "header_text": {
+        "translation": [
+          { "text": "M15 Bus Detour", "language": "en" }
+        ]
+      },
+      "description_text": {
+        "translation": [
+          { "text": "M15 buses are detoured due to construction at 42nd St.", "language": "en" }
+        ]
+      },
+      "severity_level": "WARNING"
+    }
+  }]
+}</code></pre>
+</section>
+
+<hr>
+
+<section id="publishing-best-practices">
+<h2>5. Publishing Best Practices</h2>
+
+<ul>
+  <li><strong>Update frequency</strong>: Refresh the feed as often as new data is available (ideally every 10–30 seconds for vehicle positions)</li>
+  <li><strong>Feed availability</strong>: The feed URL should be stable and publicly accessible</li>
+  <li><strong>Scheduling</strong>: For Trip Updates, provide predictions for all stops along the trip, not just the next stop</li>
+  <li><strong>Timestamps</strong>: Use POSIX (epoch) seconds for all timestamp fields</li>
+  <li><strong>Incrementality</strong>: Start with <code>FULL_DATASET</code> — <code>DIFFERENTIAL</code> is advanced and requires careful consumer-side merging</li>
+  <li><strong>Matching</strong>: Use consistent <code>trip_id</code> values between GTFS Schedule and GTFS Realtime to ensure proper matching</li>
+  <li><strong>No data</strong>: If a trip has no real-time data, omit it from the feed rather than sending "on time" predictions</li>
+  <li><strong>Service Alerts</strong>: Include clear, actionable information — riders need to know what is happening, where, and for how long</li>
+  <li><strong>Cancellations</strong>: Use <code>schedule_relationship: CANCELED</code> in Trip Updates rather than (or in addition to) Service Alerts</li>
+  <li><strong>Validate</strong>: Test your feed using the official GTFS Realtime validator and the <a href="https://laidig.github.io/gtfs-rt-autodoc/">GTFS Realtime Autodoc</a></li>
+</ul>
+</section>
+
+<hr>
+
+<section id="references">
+<h2>6. References</h2>
+
+<table>
+  <thead>
+    <tr><th>Resource</th><th>URL</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>GTFS Realtime Reference</td><td><a href="https://gtfs.org/documentation/realtime/reference/">gtfs.org/documentation/realtime/reference/</a></td><td>Canonical specification reference</td></tr>
+    <tr><td>GTFS Realtime Protobuf</td><td><a href="https://gtfs.org/documentation/realtime/proto/">gtfs.org/documentation/realtime/proto/</a></td><td><code>.proto</code> definition file</td></tr>
+    <tr><td>GTFS Realtime Best Practices</td><td><a href="https://gtfs.org/documentation/realtime/realtime-best-practices/">gtfs.org/documentation/realtime/realtime-best-practices/</a></td><td>Recommended practices</td></tr>
+    <tr><td>Google's GTFS Realtime Overview</td><td><a href="https://developers.google.com/transit/gtfs-realtime">developers.google.com/transit/gtfs-realtime</a></td><td>Google's developer docs</td></tr>
+    <tr><td>Protocol Buffers</td><td><a href="https://developers.google.com/protocol-buffers">developers.google.com/protocol-buffers</a></td><td>Official protobuf documentation</td></tr>
+    <tr><td>GTFS GitHub Repository</td><td><a href="https://github.com/google/transit">github.com/google/transit</a></td><td>Source repository</td></tr>
+    <tr><td>MobilityData</td><td><a href="https://mobilitydata.org/">mobilitydata.org</a></td><td>GTFS steward organisation</td></tr>
+    <tr><td>GTFS.org</td><td><a href="https://gtfs.org/">gtfs.org</a></td><td>Home of the standard</td></tr>
+    <tr><td>GTFS Realtime Autodoc</td><td><a href="https://laidig.github.io/gtfs-rt-autodoc/">laidig.github.io/gtfs-rt-autodoc/</a></td><td>Auto-generated docs from the proto</td></tr>
+    <tr><td>Official Language Bindings</td><td><a href="https://github.com/google/gtfs-realtime-bindings">github.com/google/gtfs-realtime-bindings</a></td><td>Java, .NET, Node.js, Python, Ruby</td></tr>
+  </tbody>
+</table>
+</section>
+
+</main>
+
+<script>
+// === Theme Toggle ===
+(function() {
+  const saved = localStorage.getItem('gtfs-realtime-theme');
+  if (saved === 'light') {
+    document.body.classList.add('light-theme');
+    document.getElementById('theme-toggle').textContent = 'Dark';
+  }
+})();
+
+function toggleTheme() {
+  const body = document.body;
+  const btn = document.getElementById('theme-toggle');
+  body.classList.toggle('light-theme');
+  const isLight = body.classList.contains('light-theme');
+  btn.textContent = isLight ? 'Dark' : 'Light';
+  localStorage.setItem('gtfs-realtime-theme', isLight ? 'light' : 'dark');
+}
+
+// === Mobile Menu Toggle ===
+function toggleMenu() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+document.addEventListener('click', function(e) {
+  const sidebar = document.getElementById('sidebar');
+  const menuBtn = document.getElementById('menu-toggle');
+  if (window.innerWidth <= 768 && sidebar.classList.contains('open') &&
+      !sidebar.contains(e.target) && !menuBtn.contains(e.target)) {
+    sidebar.classList.remove('open');
+  }
+});
+
+// === Table of Contents ===
+function buildTOC() {
+  const toc = document.getElementById('toc-list');
+  const sections = document.querySelectorAll('#content h2, #content h3, #content h4');
+  const stack = [toc];
+  const sectionCounters = [0, 0, 0];
+
+  sections.forEach(function(heading) {
+    if (!heading.id) {
+      heading.id = heading.textContent.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    }
+
+    const level = heading.tagName === 'H2' ? 0 : heading.tagName === 'H3' ? 1 : 2;
+    sectionCounters[level]++;
+    for (let i = level + 1; i < 3; i++) sectionCounters[i] = 0;
+
+    const number = sectionCounters.slice(0, level + 1).join('.');
+    heading.textContent = number + '. ' + heading.textContent.replace(/^\d+\.\s*/, '');
+
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = '#' + heading.id;
+    a.innerHTML = '<span class="toc-number">' + number + '</span> ' + heading.textContent.replace(/^[\d.]+\.\s*/, '');
+    li.appendChild(a);
+
+    const levelClass = 'toc-h' + (level + 2);
+    li.className = levelClass;
+
+    const parentList = stack[level];
+    if (parentList) {
+      parentList.appendChild(li);
+    }
+
+    if (level === 0) {
+      const sub = document.createElement('ul');
+      li.appendChild(sub);
+      stack[1] = sub;
+    } else if (level === 1) {
+      const sub = document.createElement('ul');
+      li.appendChild(sub);
+      stack[2] = sub;
+    }
+
+    stack[0] = toc;
+  });
+}
+buildTOC();
+
+// === Active TOC tracking ===
+(function() {
+  const tocLinks = document.querySelectorAll('#sidebar a');
+  const sections = [];
+  tocLinks.forEach(function(link) {
+    const id = link.getAttribute('href').slice(1);
+    const el = document.getElementById(id);
+    if (el) sections.push({ el: el, link: link });
+  });
+
+  function updateActive() {
+    const scrollY = window.scrollY + 120;
+    let active = null;
+    for (let i = sections.length - 1; i >= 0; i--) {
+      if (sections[i].el.offsetTop <= scrollY) {
+        active = sections[i];
+        break;
+      }
+    }
+    tocLinks.forEach(function(l) { l.classList.remove('active'); });
+    if (active) active.link.classList.add('active');
+  }
+
+  window.addEventListener('scroll', updateActive);
+  updateActive();
+})();
+
+// === Syntax Highlighting ===
+function highlightYAML(code) {
+  const lines = code.split('\n');
+  return lines.map(function(line) {
+    let comment = '';
+    let body = line;
+    const ci = line.indexOf(' #');
+    if (ci !== -1) {
+      body = line.slice(0, ci);
+      comment = line.slice(ci);
+    }
+
+    let hlBody = escapeHtml(body);
+
+    hlBody = hlBody.replace(/^(\s*)([|>][+-]?\s*)$/gm, '$1<span class="hl-indicator">$2</span>');
+    hlBody = hlBody.replace(/(&amp;[\w.-]+)/g, '<span class="hl-anchor">$1</span>');
+    hlBody = hlBody.replace(/(\*[\w.-]+)/g, '<span class="hl-alias">$1</span>');
+    hlBody = hlBody.replace(/(&lt;&lt;:)/g, '<span class="hl-keyword">$1</span>');
+
+    hlBody = hlBody.replace(/^(\s*)([\w.-]+)(\s*:\s*)(.*)$/m, function(match, indent, key, colon, value) {
+      const hlKey = '<span class="hl-key">' + key + '</span>' + '<span class="hl-punctuation">:</span>';
+      const hlVal = highlightValue(value.trim());
+      const spacing = value.slice(0, value.length - value.trimStart().length);
+      return indent + hlKey + spacing + hlVal;
+    });
+
+    hlBody = hlBody.replace(/^(\s*)(-\s+)(.*)$/m, function(match, indent, dash, value) {
+      return indent + '<span class="hl-indicator">' + escapeHtml(dash) + '</span>' + highlightValue(value.trim());
+    });
+
+    hlBody = hlBody.replace(/(\{|\}|\[|\])/g, '<span class="hl-punctuation">$1</span>');
+
+    if (comment) {
+      hlBody += '<span class="hl-comment">' + escapeHtml(comment) + '</span>';
+    }
+
+    return hlBody;
+  }).join('\n');
+}
+
+function highlightValue(val) {
+  if (!val) return '';
+  if (/^(null|~)$/i.test(val)) return '<span class="hl-null">' + val + '</span>';
+  if (/^(true|false|yes|no|on|off)$/i.test(val)) return '<span class="hl-bool">' + val + '</span>';
+  if (/^-?\d+(\.\d+)?$/.test(val)) return '<span class="hl-num">' + val + '</span>';
+  if (/^["']/.test(val)) return '<span class="hl-str">' + val + '</span>';
+  return '<span class="hl-str">' + val + '</span>';
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function highlightPython(code) {
+  const lines = code.split('\n');
+  return lines.map(function(line) {
+    let hl = escapeHtml(line);
+    hl = hl.replace(/\b(import|from|def|class|with|open|as|for|in|if|else|elif|return|print|try|except|raise|while|break|continue|and|or|not|is|None|True|False)\b/g, '<span class="hl-keyword">$1</span>');
+    hl = hl.replace(/\b(yaml|json)\b/g, '<span class="hl-builtin">$1</span>');
+    hl = hl.replace(/(['"])(?:(?!\1|\\).|\\.)*\1/g, '<span class="hl-string">$&</span>');
+    hl = hl.replace(/#.*$/g, '<span class="hl-comment">$&</span>');
+    return hl;
+  }).join('\n');
+}
+
+function highlightJS(code) {
+  const lines = code.split('\n');
+  return lines.map(function(line) {
+    let hl = escapeHtml(line);
+    hl = hl.replace(/\b(const|let|var|function|return|if|else|for|while|import|require|from|async|await|new|try|catch|throw|true|false|null|undefined)\b/g, '<span class="hl-keyword">$1</span>');
+    hl = hl.replace(/(['"`])(?:(?!\1|\\).|\\.)*\1/g, '<span class="hl-string">$&</span>');
+    hl = hl.replace(/\/\/.*$/g, '<span class="hl-comment">$&</span>');
+    return hl;
+  }).join('\n');
+}
+
+function highlightGo(code) {
+  const lines = code.split('\n');
+  return lines.map(function(line) {
+    let hl = escapeHtml(line);
+    hl = hl.replace(/\b(import|package|func|var|type|struct|interface|map|string|int|bool|error|nil|true|false|if|else|for|range|return|err)\b/g, '<span class="hl-keyword">$1</span>');
+    hl = hl.replace(/(['"`])(?:(?!\1|\\).|\\.)*\1/g, '<span class="hl-string">$&</span>');
+    hl = hl.replace(/\/\/.*$/g, '<span class="hl-comment">$&</span>');
+    return hl;
+  }).join('\n');
+}
+
+function highlightJSON(code) {
+  const lines = code.split('\n');
+  return lines.map(function(line) {
+    let hl = escapeHtml(line);
+    hl = hl.replace(/"([^"]+)":/g, '<span class="hl-key">"$1"</span><span class="hl-punctuation">:</span>');
+    hl = hl.replace(/:\s*"(.*?)"/g, ': <span class="hl-string">"$1"</span>');
+    hl = hl.replace(/:\s*(\d+(\.\d+)?)/g, ': <span class="hl-number">$1</span>');
+    hl = hl.replace(/:\s*(true|false|null)/g, ': <span class="hl-bool">$1</span>');
+    hl = hl.replace(/(\{|\}|\[|\])/g, '<span class="hl-punctuation">$1</span>');
+    return hl;
+  }).join('\n');
+}
+
+function highlightTOML(code) {
+  const lines = code.split('\n');
+  return lines.map(function(line) {
+    let hl = escapeHtml(line);
+    hl = hl.replace(/^(\[[^\]]+\])/gm, '<span class="hl-key">$1</span>');
+    hl = hl.replace(/^(\s*)([\w.-]+)(\s*=\s*)(.*)$/m, function(match, indent, key, eq, val) {
+      const v = val.trim();
+      let hlVal;
+      if (/^["']/.test(v)) hlVal = '<span class="hl-string">' + v + '</span>';
+      else if (/^\d+(\.\d+)?$/.test(v)) hlVal = '<span class="hl-number">' + v + '</span>';
+      else if (/^(true|false)$/i.test(v)) hlVal = '<span class="hl-bool">' + v + '</span>';
+      else hlVal = escapeHtml(v);
+      return indent + '<span class="hl-key">' + escapeHtml(key) + '</span> <span class="hl-punctuation">=</span> ' + hlVal;
+    });
+    hl = hl.replace(/#.*$/g, '<span class="hl-comment">$&</span>');
+    return hl;
+  }).join('\n');
+}
+
+function highlightBash(code) {
+  const lines = code.split('\n');
+  return lines.map(function(line) {
+    let hl = escapeHtml(line);
+    hl = hl.replace(/#.*$/g, '<span class="hl-comment">$&</span>');
+    hl = hl.replace(/\$[a-zA-Z_][\w]*/g, '<span class="hl-variable">$&</span>');
+    hl = hl.replace(/`[^`]*`/g, '<span class="hl-string">$&</span>');
+    return hl;
+  }).join('\n');
+}
+
+function applyHighlighting() {
+  document.querySelectorAll('pre code[class*="language-"]').forEach(function(block) {
+    const lang = block.className.match(/language-(\w+)/);
+    if (!lang) return;
+    const code = block.textContent;
+    let highlighted;
+    switch (lang[1]) {
+      case 'yaml': highlighted = highlightYAML(code); break;
+      case 'python': highlighted = highlightPython(code); break;
+      case 'javascript': highlighted = highlightJS(code); break;
+      case 'go': highlighted = highlightGo(code); break;
+      case 'json': highlighted = highlightJSON(code); break;
+      case 'toml': highlighted = highlightTOML(code); break;
+      case 'bash': highlighted = highlightBash(code); break;
+      default: highlighted = escapeHtml(code);
+    }
+    block.innerHTML = highlighted;
+  });
+}
+applyHighlighting();
+
+// === Copy Buttons ===
+document.querySelectorAll('pre').forEach(function(pre) {
+  const btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Copy';
+  btn.addEventListener('click', function() {
+    const code = pre.querySelector('code');
+    if (!code) return;
+    navigator.clipboard.writeText(code.textContent).then(function() {
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 2000);
+    });
+  });
+  pre.appendChild(btn);
+});
+</script>
+</body>
+</html>
