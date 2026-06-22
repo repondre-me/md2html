@@ -78,6 +78,7 @@ Verify each URL returns HTTP 200 before inclusion. Watch for non-obvious URL pat
 - Dark / light theme via CSS custom properties + `.light-theme` class toggle (spec.md §5.1.1).
 - TOC generated client-side by `buildTOC()` from h2–h4 headings (spec.md §5.2.1).
 - Each h2 section should be wrapped in `<section id="...">` for scroll-spy anchoring; h3/h4 headings are not wrapped in their own sections (spec.md §4.4).
+- Scroll-spy must also auto-scroll the TOC sidebar to keep the active link visible, using `element.scrollIntoView({ block: 'nearest' })` on the active TOC link (spec.md §5.2.2).
 - Headings should have explicit `id` attributes; the JS `buildTOC()` auto-generates them if missing (spec.md §4.3.4).
 - All headings may be pre-numbered; `buildTOC()` reads numbers from the DOM rather than re-numbering (spec.md §4.3.1).
 - Copy buttons are injected client-side per `<pre>` element (spec.md §5.4).

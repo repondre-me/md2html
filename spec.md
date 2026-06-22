@@ -39,7 +39,7 @@ numberHeadings: true
 | **AST** | Abstract Syntax Tree — an intermediate representation of the parsed Markdown document. |
 | **Fenced code block** | A code block delimited by triple backticks `` ``` `` with an optional language identifier. |
 | **Callout** | A styled blockquote variant (info, warning, danger) indicated by a keyword marker. |
-| **Scroll-spy** | JavaScript behavior that highlights the current section in the TOC as the user scrolls. |
+| **Scroll-spy** | JavaScript behavior that highlights the current section in the TOC as the user scrolls and auto-scrolls the sidebar to keep the active TOC link visible. |
 | **Token** | A semantically classified fragment of source code during syntax highlighting (keyword, string, comment, etc.). |
 
 ---
@@ -471,6 +471,8 @@ JavaScript monitors the `scroll` event and determines which heading is currently
 ```
 
 The active link is computed by iterating all `<section>` elements in reverse document order and selecting the first one whose `offsetTop` ≤ `scrollY + 120`.
+
+When the active link is determined, the TOC sidebar must also auto-scroll to keep the active entry visible. This is done by calling `element.scrollIntoView({ block: 'nearest' })` on the active link, which scrolls the nearest scrollable ancestor (the `#sidebar` container) only when the element is outside its visible bounds. This avoids disrupting any manual sidebar scrolling the user may be performing.
 
 ### 5.3 Syntax Highlighting
 
@@ -1172,7 +1174,7 @@ The full JavaScript template is organized in this execution order:
 2. `toggleTheme()` function
 3. `toggleMenu()` function + outside-click dismiss handler
 4. `buildTOC()` — number headings and render TOC tree
-5. Scroll-spy: `updateActive()` + `scroll` listener
+5. Scroll-spy: `updateActive()` + `scroll` listener (with TOC sidebar scroll-tracking via `scrollIntoView`)
 6. Syntax highlighting functions (one per language)
 7. `escapeHtml()` utility
 8. `applyHighlighting()` — walk `<pre><code>` elements
